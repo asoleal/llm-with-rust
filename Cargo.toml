@@ -1,0 +1,3 @@
+[workspace]
+members = ["m1-algebra"]
+resolver = "2"
