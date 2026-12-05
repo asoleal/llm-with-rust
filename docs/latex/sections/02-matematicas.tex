@@ -1,0 +1,37 @@
+\section{Fundamentos matemáticos}
+\subsection{Vectores}
+Un vector $x \in \mathbb{R}^n$ es una $n$-upla ordenada de reales:
+$x = (x_1, x_2, \ldots, x_n)^\top$. En IA representa datos (observaciones)
+o una fila de pesos.
+
+\subsection{Operaciones vectoriales}
+\textbf{Suma}: $(x + y)_i = x_i + y_i$, definida si $\dim x = \dim y$.
+
+\textbf{Producto escalar}: el corazón de la materia.
+\begin{equation}
+x \cdot y = \sum_{i=1}^{n} x_i y_i
+\end{equation}
+Geométricamente, $x \cdot y = \|x\|\|y\|\cos\theta$ mide la alineación
+entre vectores. Es la operación que una red neuronal repite millones
+de veces.
+
+\textbf{Multiplicación por escalar}: $(\alpha x)_i = \alpha x_i$;
+estira el vector sin rotarlo. En el aprendizaje, $\alpha$ es la tasa
+de aprendizaje (learning rate).
+
+\subsection{Matrices}
+Una matriz $A \in \mathbb{R}^{m \times n}$ es una tabla de reales.
+Como transformación lineal, mapea $\mathbb{R}^n \to \mathbb{R}^m$:
+$y = Ax$.
+
+\textbf{Matriz-vector}: cada componente es un producto escalar de la
+fila $i$ contra $x$:
+\begin{equation}
+(Ax)_i = \sum_{j=1}^{n} A_{ij} x_j
+\end{equation}
+
+\textbf{Matriz-matriz}: $C = AB$, $C \in \mathbb{R}^{m \times p}$:
+\begin{equation}
+C_{ij} = \sum_{k=1}^{n} A_{ik} B_{kj}
+\end{equation}
+Regla de compatibilidad: columnas de $A$ = filas de $B$.

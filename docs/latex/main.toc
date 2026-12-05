@@ -1,0 +1,30 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{\numberline {1}Algebra lineal computacional}{5}{}%
+\contentsline {section}{\numberline {1.1}Introduccion}{5}{}%
+\contentsline {section}{\numberline {1.2}Fundamentos matemáticos}{6}{}%
+\contentsline {subsection}{\numberline {1.2.1}Vectores}{6}{}%
+\contentsline {subsection}{\numberline {1.2.2}Operaciones vectoriales}{6}{}%
+\contentsline {subsection}{\numberline {1.2.3}Matrices}{6}{}%
+\contentsline {section}{\numberline {1.3}Implementación en Rust (a mano)}{6}{}%
+\contentsline {subsection}{\numberline {1.3.1}Decisiones de diseño}{6}{}%
+\contentsline {subsection}{\numberline {1.3.2}Código de la librería}{6}{}%
+\contentsline {subsection}{\numberline {1.3.3}Verificación numérica}{9}{}%
+\contentsline {section}{\numberline {1.4}Implementación con ndarray}{9}{}%
+\contentsline {section}{\numberline {1.5}Metodología del benchmark}{10}{}%
+\contentsline {section}{\numberline {1.6}Resultados}{11}{}%
+\contentsline {section}{\numberline {1.7}Análisis: por qué ndarray es más rápido}{12}{}%
+\contentsline {section}{\numberline {1.8}Código Python de comparación}{12}{}%
+\contentsline {section}{\numberline {1.9}Regresión lineal: derivación completa}{13}{}%
+\contentsline {subsection}{\numberline {1.9.1}El problema}{13}{}%
+\contentsline {subsection}{\numberline {1.9.2}De dónde sale el error cuadrático: máxima verosimilitud}{13}{}%
+\contentsline {subsection}{\numberline {1.9.3}La solución exacta: ecuaciones normales}{13}{}%
+\contentsline {subsection}{\numberline {1.9.4}Descenso por gradiente}{14}{}%
+\contentsline {subsection}{\numberline {1.9.5}Convergencia y la tasa $\alpha $}{14}{}%
+\contentsline {subsection}{\numberline {1.9.6}Plan de implementación (hito m2)}{14}{}%
+\contentsline {section}{\numberline {1.10}Ejemplo detallado con números exactos}{14}{}%
+\contentsline {subsection}{\numberline {1.10.1}Enunciado del ejercicio}{14}{}%
+\contentsline {subsection}{\numberline {1.10.2}El ejercicio en dos gráficas}{15}{}%
+\contentsline {subsection}{\numberline {1.10.3}Solución exacta}{15}{}%
+\contentsline {subsection}{\numberline {1.10.4}Dos iteraciones de descenso por gradiente}{16}{}%
+\contentsline {subsection}{\numberline {1.10.5}Qué pasa con $\alpha $ grande}{17}{}%
+\contentsline {subsection}{\numberline {1.10.6}Lección}{17}{}%

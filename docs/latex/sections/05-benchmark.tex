@@ -1,0 +1,9 @@
+\section{Metodología del benchmark}
+Multiplicación matriz-matriz con matrices de $200 \times 200$, 20
+iteraciones, tiempo por iteración, modo \texttt{--release}.
+Precauciones: (1) un \emph{checksum} acumula un elemento del resultado
+para evitar que el compilador elimine el cálculo por código muerto;
+(2) sin modo release las optimizaciones están desactivadas y la
+comparación sería injusta.
+
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/bin/bench.rs}}]{../../m1-algebra/src/bin/bench.rs}

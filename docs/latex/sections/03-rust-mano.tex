@@ -1,0 +1,18 @@
+\section{Implementación en Rust (a mano)}
+\subsection{Decisiones de diseño}
+Se implementan \texttt{Vector} y \texttt{Matrix} con \texttt{Vec<f64>},
+sin dependencias externas. La matriz se almacena en orden
+\emph{row-major}: la fila 0 completa, luego la fila 1, etc., por lo
+que el elemento $(i,j)$ vive en la posición \texttt{i * cols + j} del
+vector plano. Cada operación valida dimensiones con \texttt{assert}.
+
+\subsection{Código de la librería}
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/lib.rs}}]{../../m1-algebra/src/lib.rs}
+
+\subsection{Verificación numérica}
+Cada operación se valida contra valores calculados a mano. Durante el
+desarrollo, los \texttt{assert} detectaron dos errores ---en los valores
+de referencia, no en la implementación--- lo que ilustra su utilidad:
+verificar antes de confiar.
+
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/main.rs}}]{../../m1-algebra/src/main.rs}

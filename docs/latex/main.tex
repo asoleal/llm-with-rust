@@ -1,0 +1,65 @@
+% main.tex — ensambla el documento. XeLaTeX (2 pasadas para el indice).
+\documentclass[11pt,a4paper]{book}
+\usepackage{fontspec}             % gestion de fuentes, UTF-8 nativo
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{graphicx}
+\geometry{margin=2.5cm}
+
+% Definicion del lenguaje Rust (listings no lo trae)
+\lstdefinelanguage{Rust}{
+  morekeywords={fn, let, mut, struct, impl, pub, use, for, in, if, else,
+    match, return, mod, crate, self, Self, loop, while, const, enum,
+    trait, move, ref, dyn, async, await, unsafe, extern, where},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]",
+}
+
+% Listados: literate mapea acentos para los comentarios en espanol
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!60!black},
+  numbers=left, numberstyle=\tiny,
+  frame=single, breaklines=true, showstringspaces=false,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1 {✔}{{$\checkmark$}}1
+}
+
+\title{De las matemáticas de la IA hasta un LLM en Rust\\
+\large Hito 1: Álgebra lineal computacional}
+\author{John Jairo Leal Gómez}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\chapter{Algebra lineal computacional}
+\section{Introduccion}
+Este capitulo documenta el hito 1 del proyecto \texttt{llm-with-rust}:
+la implementacion de las operaciones de algebra lineal fundamentales
+para inteligencia artificial, primero a mano en Rust, luego con la
+libreria \texttt{ndarray}, y su comparacion de rendimiento contra Python.
+Regla del proyecto: cada hito debe pasar sus verificaciones numericas
+antes de pasar al siguiente.
+\newpage
+\input{sections/02-matematicas}
+\input{sections/03-rust-mano}
+\input{sections/04-ndarray}
+\input{sections/05-benchmark}
+\input{sections/06-resultados}
+\input{sections/07-analisis}
+\input{sections/08-python}
+\input{sections/09-regresion}
+\input{sections/10-ejemplo-detallado}
+
+\end{document}

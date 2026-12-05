@@ -1,0 +1,17 @@
+\section{Resultados}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Versión & Tiempo/iter & vs Rust a mano \\
+\midrule
+Python puro & 416.3 ms & $\sim 90\times$ más lento \\
+Rust a mano & 4.63 ms & $1\times$ \\
+Rust ndarray & 0.445 ms & $10.4\times$ más rápido \\
+NumPy & 0.290 ms & $16\times$ más rápido \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Los \emph{checksums} coinciden en todas las implementaciones, lo cual
+valida numéricamente el código propio. Cuidado al comparar checksums:
+ambos programas deben acumular el mismo número de iteraciones.

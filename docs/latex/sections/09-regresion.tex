@@ -1,0 +1,101 @@
+\section{Regresión lineal: derivación completa}
+
+\subsection{El problema}
+Tenemos $n$ observaciones $(x_i, y_i)$ con $x_i \in \mathbb{R}^d$ e
+$y_i \in \mathbb{R}$. Hipótesis: existe una relación lineal ruidosa
+\begin{equation}
+y_i = w^\top x_i + b + \varepsilon_i,
+\end{equation}
+con $\varepsilon_i$ errores aleatorios. Se busca estimar
+$w \in \mathbb{R}^d$ y $b \in \mathbb{R}$.
+
+En forma matricial: apilando las $x_i$ como filas de
+$X \in \mathbb{R}^{n \times d}$ y agregando una columna de unos para
+absorber el sesgo,
+\begin{equation}
+X = \begin{pmatrix} x_1^\top & 1 \\ \vdots & \vdots \\ x_n^\top & 1 \end{pmatrix}
+\in \mathbb{R}^{n \times (d+1)}, \qquad
+\beta = \begin{pmatrix} w \\ b \end{pmatrix} \in \mathbb{R}^{d+1},
+\end{equation}
+y el modelo es una única matriz-vector:
+\begin{equation}
+\hat{y} = X\beta.
+\end{equation}
+
+\subsection{De dónde sale el error cuadrático: máxima verosimilitud}
+El MSE no es una elección arbitraria: es la consecuencia de asumir
+errores gaussianos. Si $\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$
+i.i.d., entonces $y_i \sim \mathcal{N}(w^\top x_i + b, \sigma^2)$ y la
+verosimilitud es
+\begin{equation}
+L(\beta) = \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left(-\frac{(y_i - x_i^\top \beta)^2}{2\sigma^2}\right).
+\end{equation}
+Maximizar $L$ equivale a minimizar $-\log L$; los términos que dependen
+de $\beta$ dan
+\begin{equation}
+\hat\beta = \arg\min_\beta \underbrace{\frac{1}{n}\sum_{i=1}^n
+(y_i - x_i^\top \beta)^2}_{J(\beta)\ \text{(MSE)}}.
+\end{equation}
+Con ruido de Laplace saldría minimizar valores absolutos; de ahí vienen
+las distintas funciones de costo.
+
+\subsection{La solución exacta: ecuaciones normales}
+Expandiendo $J(\beta) = \frac{1}{n}\|y - X\beta\|^2$ con
+$\|v\|^2 = v^\top v$:
+\begin{equation}
+J(\beta) = \frac{1}{n}\left( y^\top y - 2\beta^\top X^\top y
++ \beta^\top X^\top X \beta \right).
+\end{equation}
+Condición de primer orden $\nabla_\beta J = 0$, usando que el gradiente
+de $\beta^\top A \beta$ es $2A\beta$ para $A$ simétrica y el de
+$\beta^\top c$ es $c$:
+\begin{equation}
+\nabla_\beta J = \frac{2}{n}\left( X^\top X \beta - X^\top y \right) = 0
+\quad\Longrightarrow\quad \boxed{(X^\top X)\,\beta = X^\top y}
+\end{equation}
+Las \emph{ecuaciones normales}. Como $X^\top(y - X\beta) = 0$, el
+residuo es ortogonal al espacio columna de $X$: $\hat{y} = X\hat\beta$
+es la proyección ortogonal de $y$ sobre ese espacio. Geometricamente,
+la regresión lineal es proyección.
+
+$X^\top X$ es invertible si $\text{rango}(X) = d+1$. Costo de resolver:
+$O(d^3)$.
+
+\subsection{Descenso por gradiente}
+La solución exacta falla con $d$ grande o $X^\top X$ mal condicionada.
+Alternativa universal: iterar contra el gradiente. Con una variable,
+regla de la cadena sobre $J(w) = \frac{1}{n}\sum_i (y_i - w x_i - b)^2$:
+\begin{equation}
+\frac{\partial J}{\partial w} = \frac{2}{n}\sum_i (y_i - w x_i - b)(-x_i),
+\qquad
+\frac{\partial J}{\partial b} = \frac{2}{n}\sum_i (y_i - w x_i - b)(-1).
+\end{equation}
+El gradiente apunta en la dirección de mayor crecimiento; el mínimo se
+alcanza yendo en contra:
+\begin{equation}
+w \leftarrow w - \alpha \frac{\partial J}{\partial w}, \qquad
+b \leftarrow b - \alpha \frac{\partial J}{\partial b}.
+\end{equation}
+Vectorialmente, con el residual $r = y - X\beta$:
+\begin{equation}
+\beta \leftarrow \beta + \frac{2\alpha}{n} X^\top r.
+\end{equation}
+Todo el aprendizaje es álgebra lineal aplicada repetidamente: dos
+matvec por iteración.
+
+\subsection{Convergencia y la tasa $\alpha$}
+Cerca del óptimo $J$ se comporta como
+$\frac{\lambda}{2}(\beta - \beta^*)^2$ y la iteración cumple
+$\beta_{t+1} - \beta^* = (1 - \alpha\lambda)(\beta_t - \beta^*)$:
+converge solo si $|1 - \alpha\lambda| < 1$, es decir, $\alpha < 2/\lambda$.
+$\alpha$ pequeño converge lento y seguro; $\alpha$ grande puede diverger.
+
+\subsection{Plan de implementación (hito m2)}
+\begin{enumerate}
+\item Datos sintéticos con $w, b$ conocidos: el estimador debe
+recuperarlos.
+\item MSE y su gradiente con las estructuras del hito 1.
+\item Descenso por gradiente registrando $J$ por iteración.
+\item Verificación contra la solución exacta: ambas deben coincidir.
+\end{enumerate}

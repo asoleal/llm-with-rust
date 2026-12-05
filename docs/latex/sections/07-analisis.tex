@@ -1,0 +1,16 @@
+\section{Análisis: por qué ndarray es más rápido}
+\begin{enumerate}
+\item \textbf{Localidad de caché}: el triple ciclo escolar recorre $B$
+por columnas mientras está almacenada por filas; cada acceso salta
+$n$ posiciones y falla en caché. Las librerías procesan en bloques
+(\emph{tiling}) que caben en caché.
+\item \textbf{Vectorización SIMD}: 4--8 operaciones en coma flotante
+por instrucción.
+\item \textbf{Menos costos por acceso}: sin índices calculados ni
+verificación de límites en el ciclo interno.
+\item \textbf{Kernels especializados}: código escrito a mano para el
+hardware; NumPy además paraleliza en varios hilos (BLAS).
+\end{enumerate}
+Conclusión: el lenguaje importa menos que la implementación ---
+NumPy en Python supera al Rust naive. Implementar a mano sirve para
+entender; la librería sirve para calcular.
