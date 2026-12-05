@@ -46,3 +46,25 @@ ndarray además da: broadcasting (operar sin ciclos sobre
 formas compatibles), indexación `[[i,j]]` sin aritmética
 de posiciones, y validación de dimensiones con errores claros.
 El costo: dependencia externa y tipos más complejos de aprender.
+
+## Resultados del benchmark (`src/bin/bench.rs`)
+
+Multiplicacion matriz-matriz 200x200, 20 iteraciones, modo release:
+
+checksums: mano=9.3496 ndarray=9.3496 (deben coincidir)
+a mano : 4.633831ms por iteracion
+ndarray: 445.367µs por iteracion
+ndarray es 10.4x mas rapido
+plain
+
+
+Interpretacion:
+- Los checksums coinciden: las dos implementaciones calculan exactamente
+  lo mismo. Eso valida nuestra version a mano.
+- ndarray es ~10x mas rapido en el mismo hardware: uso de cache,
+  vectorizacion (SIMD) y loops optimizados que nuestro triple ciclo
+  naive no tiene.
+- Conclusion: implementar a mano sirve para entender; usar la libreria
+  sirve para calcular. Son habilidades distintas y complementarias.
+- Nota metodologica: sin modo --release la diferencia se oculta,
+  porque en debug Rust no aplica optimizaciones.
