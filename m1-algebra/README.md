@@ -68,3 +68,19 @@ Interpretacion:
   sirve para calcular. Son habilidades distintas y complementarias.
 - Nota metodologica: sin modo --release la diferencia se oculta,
   porque en debug Rust no aplica optimizaciones.
+
+## Benchmark extendido: cuatro implementaciones (200x200, release)
+
+| Version      | Tiempo/iter | vs Rust a mano |
+|--------------|-------------|----------------|
+| Python puro  | 416.3 ms    | ~90x mas lento |
+| Rust a mano  | 4.63 ms     | 1x             |
+| Rust ndarray | 0.445 ms    | 10.4x mas rapido |
+| NumPy        | 0.290 ms    | 16x mas rapido |
+
+Lecciones:
+1. La implementacion pesa mas que el lenguaje: NumPy en Python
+   supera al Rust naive.
+2. El triple ciclo escolar pierde siempre, en cualquier lenguaje.
+3. NumPy gana a ndarray aqui porque BLAS paraleliza en varios
+   hilos del CPU; ndarray single-thread es mas lento en esta prueba.
