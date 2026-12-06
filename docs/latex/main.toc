@@ -28,3 +28,7 @@
 \contentsline {subsection}{\numberline {1.10.4}Dos iteraciones de descenso por gradiente}{16}{}%
 \contentsline {subsection}{\numberline {1.10.5}Qué pasa con $\alpha $ grande}{17}{}%
 \contentsline {subsection}{\numberline {1.10.6}Lección}{17}{}%
+\contentsline {section}{\numberline {1.11}Implementación del descenso en Rust (hito m2)}{17}{}%
+\contentsline {subsection}{\numberline {1.11.1}Código}{18}{}%
+\contentsline {subsection}{\numberline {1.11.2}Resultados}{19}{}%
+\contentsline {subsection}{\numberline {1.11.3}Lección de convergencia: el error de las 15 iteraciones}{19}{}%

@@ -1,3 +1,3 @@
 [workspace]
-members = ["m1-algebra"]
+members = ["m1-algebra", "m2-regresion"]
 resolver = "2"

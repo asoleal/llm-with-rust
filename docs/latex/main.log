@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026/Arch Linux) (preloaded format=xelatex 2026.11.28)  5 DEC 2026 12:55
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026/Arch Linux) (preloaded format=xelatex 2026.11.28)  6 DEC 2026 08:19
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -518,10 +518,19 @@ LaTeX Info: Redefining \% on input line 114.
 [15]
 LaTeX Info: Redefining \. on input line 163.
 LaTeX Info: Redefining \% on input line 163.
- [16])
-LaTeX Info: Redefining \. on input line 65.
-LaTeX Info: Redefining \% on input line 65.
- [17] (./main.aux
+ [16]) (./sections/11-m2-rust.tex
+LaTeX Info: Redefining \. on input line 9.
+LaTeX Info: Redefining \% on input line 9.
+ [17] (../../m2-regresion/src/main.rs
+LaTeX Info: Redefining \. on input line 56.
+LaTeX Info: Redefining \% on input line 56.
+
+[18]
+Missing character: There is no ✔ (U+2714) in font [lmmono10-regular]:!
+))
+LaTeX Info: Redefining \. on input line 66.
+LaTeX Info: Redefining \% on input line 66.
+ [19] (./main.aux
 LaTeX Info: Redefining \. on input line 8.
 LaTeX Info: Redefining \% on input line 8.
 )
@@ -531,12 +540,12 @@ L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 8939 strings out of 468168
- 186226 string characters out of 5438843
+ 8972 strings out of 468168
+ 186828 string characters out of 5438843
  1389375 words of memory out of 5000000
- 37521 multiletter control sequences out of 15000+600000
+ 37548 multiletter control sequences out of 15000+600000
  635781 words of font info for 93 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  73i,10n,77p,503b,1921s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (17 pages).
+Output written on main.pdf (19 pages).

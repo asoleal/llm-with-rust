@@ -1,0 +1,45 @@
+\section{Implementación del descenso en Rust (hito m2)}
+El crate \texttt{m2-regresion} depende de \texttt{m1-algebra} (misma
+figura de arquitectura que se usará en adelante: cada hito es un crate
+del workspace que reutiliza los anteriores). El programa implementa
+el MSE, su gradiente y la regla de actualización, y verifica cada
+número contra el ejemplo de la sección 1.10.
+
+\subsection{Código}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/main.rs}}]{../../m2-regresion/src/main.rs}
+
+\subsection{Resultados}
+\begin{verbatim}
+tras 300 pasos: w = 0.500111, b = 0.666414, J = 0.055556
+m2-regresion: verificaciones OK
+\end{verbatim}
+
+El costo final $J = 0.055556$ coincide con $\tfrac{1}{18}$, el mínimo
+exacto de la sección 1.10.3: el descenso por gradiente encuentra el
+mismo óptimo que las ecuaciones normales.
+
+\subsection{Lección de convergencia: el error de las 15 iteraciones}
+La primera versión del programa corría solo 15 pasos y fallaba:
+$w = 0.6143$ en lugar de $0.5$. El código era correcto; la expectativa,
+no. El análisis espectral lo explica. La iteración es
+$\beta_{t+1} = \beta_t - \alpha \nabla J$ con
+$\nabla J = \tfrac{2}{n}(X^\top X \beta - X^\top y)$, así que el error
+$e_t = \beta_t - \hat\beta$ evoluciona como
+$e_{t+1} = \left(I - \tfrac{2\alpha}{n} X^\top X\right) e_t$.
+Los autovalores de $X^\top X = \begin{pmatrix} 14 & 6 \\ 6 & 3
+\end{pmatrix}$ son
+\begin{equation}
+\lambda = \frac{17 \pm \sqrt{265}}{2} \approx 16.64 \quad\text{y}\quad 0.36,
+\end{equation}
+y cada modo del error decae con factor $1 - \alpha\lambda$. Con
+$\alpha = 0.1$: el modo rápido decae con $-0.11$ (oscila y desaparece
+en pocos pasos), pero el modo lento decae con $0.976$: en 15 pasos
+apenas reduce el error un 30\%, y se necesitan cerca de 300 pasos
+para alcanzar $10^{-3}$.
+
+La condición de convergencia $\alpha < 2/\lambda_{\max} \approx 0.12$
+tiene una consecuencia incómoda: $\alpha = 0.1$ converge
+\emph{lentamente} precisamente porque está cerca del límite de
+estabilidad. Este cuello de botella ---la dirección de menor curvatura
+domina la tasa--- reaparecerá en redes neuronales y motivará los
+métodos adaptativos (momentum, Adam) de capítulos posteriores.
