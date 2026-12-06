@@ -1,0 +1,28 @@
+\chapter{Códigos fuente}\label{anexo:codigos}
+Los listados de este capítulo son la fuente real del repositorio,
+incluidos con \texttt{lstinputlisting} al compilar: si el código
+cambia, el anexo se actualiza solo. Cada listado tiene etiqueta para
+ser citado desde el cuerpo del libro.
+
+\section{Hito m1: álgebra lineal}
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/lib.rs}}, label={anexo:m1-lib}]{../../m1-algebra/src/lib.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/main.rs}}, label={anexo:m1-main}]{../../m1-algebra/src/main.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/bin/con\_ndarray.rs}}, label={anexo:m1-ndarray}]{../../m1-algebra/src/bin/con_ndarray.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m1-algebra/src/bin/bench.rs}}, label={anexo:m1-bench}]{../../m1-algebra/src/bin/bench.rs}
+
+\section{Hito m2: regresión lineal}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/main.rs}}, label={anexo:m2-main}]{../../m2-regresion/src/main.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/lib.rs} (LCG y Box-Muller)}, label={anexo:m2-lib}]{../../m2-regresion/src/lib.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/bin/solucion\_exacta.rs}}, label={anexo:m2-exacta}]{../../m2-regresion/src/bin/solucion_exacta.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/bin/datos\_sinteticos.rs}}, label={anexo:m2-sinteticos}]{../../m2-regresion/src/bin/datos_sinteticos.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/bin/con\_rand.rs}}, label={anexo:m2-rand}]{../../m2-regresion/src/bin/con_rand.rs}
+
+\section{Benchmark en Python}
+\lstinputlisting[language=Python, caption={\texttt{python/bench.py}}, label={anexo:py-bench}]{../../python/bench.py}
+
+\section{TensorFlow}
+\lstinputlisting[language=Python, caption={\texttt{python/tf\_descenso.py} (ejemplo del libro)}, label={anexo:tf-descenso}]{../../python/tf_descenso.py}
+\lstinputlisting[language=Python, caption={\texttt{python/tf\_bench.py} (comparación de tiempos)}, label={anexo:tf-bench}]{../../python/tf_bench.py}
+
+\section{Candle (Rust)}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/bin/comparar\_candle.rs}}, label={anexo:candle}]{../../m2-regresion/src/bin/comparar_candle.rs}

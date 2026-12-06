@@ -5,59 +5,98 @@
 \catcode `<\active 
 \catcode `>\active 
 \@nameuse{es@quoting}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\HyPL@Entry{0<</S/D>>}
 \babel@aux{spanish}{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {1}Algebra lineal computacional}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {1}Algebra lineal computacional}{5}{chapter.1}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {1.1}Introduccion}{5}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.2}Fundamentos matemáticos}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.1}Vectores}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.2}Operaciones vectoriales}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.3}Matrices}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.3}Implementación en Rust (a mano)}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.1}Decisiones de diseño}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.2}Código de la librería}{6}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.1}\texttt  {m1-algebra/src/lib.rs}}{6}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.3}Verificación numérica}{9}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.2}\texttt  {m1-algebra/src/main.rs}}{9}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.4}Implementación con ndarray}{10}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.3}\texttt  {m1-algebra/src/bin/con\_ndarray.rs}}{10}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.5}Metodología del benchmark}{11}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.4}\texttt  {m1-algebra/src/bin/bench.rs}}{11}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.6}Resultados}{12}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.7}Análisis: por qué ndarray es más rápido}{12}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.8}Código Python de comparación}{12}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.5}\texttt  {python/bench.py}}{12}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.9}Regresión lineal: derivación completa}{13}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.1}El problema}{13}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.2}De dónde sale el error cuadrático: máxima verosimilitud}{13}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.3}La solución exacta: ecuaciones normales}{14}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.4}Descenso por gradiente}{14}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.5}Convergencia y la tasa $\alpha $}{14}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.6}Plan de implementación (hito m2)}{14}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.10}Ejemplo detallado con números exactos}{14}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.1}Enunciado del ejercicio}{15}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.2}El ejercicio en dos gráficas}{15}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Datos, recta ajustada y residuos. Cada segmento rojo punteado es un residuo $y_i - \hat  {y}_i$: lo que la recta no explica del dato $i$. El MSE es el promedio de los cuadrados de estos tres segmentos; la recta dibujada es, precisamente, la que lo minimiza.}}{15}{}\protected@file@percent }
-\newlabel{fig:datos}{{1.1}{15}{}{figure.1.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1.2}{\ignorespaces Curvas de nivel del costo $J(w,b)$ y trayectoria del descenso por gradiente desde $(0,0)$ con $\alpha = 0.1$. Cada punto del plano es un modelo candidato; las curvas de nivel unen modelos con igual costo. La estrella es la solución exacta $(1/2, 2/3)$; la espiral roja muestra cómo las iteraciones se acercan a ella bajando por el valle.}}{16}{}\protected@file@percent }
-\newlabel{fig:descenso}{{1.2}{16}{}{figure.1.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.3}Solución exacta}{16}{}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1.3}{\ignorespaces El paraboloide del costo. Cada punto $(w,b)$ del plano base tiene una altura: el MSE del modelo correspondiente. La superficie es un cuenco con un único fondo --- el mínimo global $(1/2, 2/3)$, marcado con la estrella. La curva roja es la trayectoria del descenso por gradiente: una caminata cuesta abajo donde cada paso va en la dirección de mayor pendiente local.}}{17}{}\protected@file@percent }
-\newlabel{fig:paraboloide}{{1.3}{17}{}{figure.1.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.4}Dos iteraciones de descenso por gradiente}{17}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.5}Qué pasa con $\alpha $ grande}{18}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.6}Lección}{18}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.11}Implementación del descenso en Rust (hito m2)}{18}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.1}Código}{18}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.6}\texttt  {m2-regresion/src/main.rs}}{18}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.2}Resultados}{19}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.3}Lección de convergencia: el error de las 15 iteraciones}{19}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {1.12}Datos sintéticos: el primer experimento de aprendizaje}{20}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.1}El generador de números aleatorios propio}{20}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.2}La divergencia y el límite de la tasa}{20}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.3}El piso del costo}{20}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.4}Código}{20}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.7}\texttt  {m2-regresion/src/bin/datos\_sinteticos.rs}}{20}{}\protected@file@percent }
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {1.8}\texttt  {m2-regresion/src/lib.rs} (LCG)}{21}{}\protected@file@percent }
-\gdef \@abspage@last{22}
+\@writefile{toc}{\contentsline {section}{\numberline {1.1}Introducción}{5}{section.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1.1}De qué trata este libro}{5}{subsection.1.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1.2}El método: tres capas por concepto}{5}{subsection.1.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1.3}Hoja de ruta}{5}{subsection.1.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1.4}Estructura del documento}{6}{subsection.1.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1.5}Convenciones}{6}{subsection.1.1.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.2}Fundamentos matemáticos}{6}{section.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.1}Vectores}{6}{subsection.1.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.2}Operaciones vectoriales}{6}{subsection.1.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2.3}Matrices}{6}{subsection.1.2.3}\protected@file@percent }
+\newlabel{sec:matrices}{{1.2.3}{6}{Matrices}{subsection.1.2.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1.3}Implementación en Rust sin librerías}{7}{section.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.1}Decisiones de diseño}{7}{subsection.1.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3.2}Verificación numérica}{7}{subsection.1.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.4}Implementación con ndarray}{7}{section.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.5}Metodología del benchmark}{7}{section.1.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.6}Resultados}{7}{section.1.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.7}Análisis: por qué ndarray es más rápido}{7}{section.1.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.8}Código Python de comparación}{8}{section.1.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.9}Regresión lineal: derivación completa}{8}{section.1.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.1}El problema concreto}{8}{subsection.1.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.2}Definiendo ``mejor'': el error de una recta}{8}{subsection.1.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.3}De dónde sale el cuadrado: máxima verosimilitud}{9}{subsection.1.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.4}Minimizar $J$: derivadas paso a paso}{9}{subsection.1.9.4}\protected@file@percent }
+\newlabel{sec:derivadas}{{1.9.4}{9}{Minimizar $J$: derivadas paso a paso}{subsection.1.9.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.5}Forma matricial: de sumatorias a productos de m1}{10}{subsection.1.9.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.6}La solución exacta: ecuaciones normales}{10}{subsection.1.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.7}Descenso por gradiente: la idea y la regla}{12}{subsection.1.9.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.9.8}Convergencia: qué controla la tasa $\alpha $}{12}{subsection.1.9.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.10}Ejemplo detallado con números exactos}{12}{section.1.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.1}Enunciado del ejercicio}{13}{subsection.1.10.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.2}El ejercicio en dos gráficas}{13}{subsection.1.10.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.1}{\ignorespaces Datos, recta ajustada y residuos. Cada segmento rojo punteado es un residuo $y_i - \hat  {y}_i$: lo que la recta no explica del dato $i$. El MSE es el promedio de los cuadrados de estos tres segmentos; la recta dibujada es, precisamente, la que lo minimiza.}}{13}{figure.1.1}\protected@file@percent }
+\newlabel{fig:datos}{{1.1}{13}{Datos, recta ajustada y residuos. Cada segmento rojo punteado es un residuo $y_i - \hat {y}_i$: lo que la recta no explica del dato $i$. El MSE es el promedio de los cuadrados de estos tres segmentos; la recta dibujada es, precisamente, la que lo minimiza}{figure.1.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1.2}{\ignorespaces Curvas de nivel del costo $J(w,b)$ y trayectoria del descenso por gradiente desde $(0,0)$ con $\alpha = 0.1$. Cada punto del plano es un modelo candidato; las curvas de nivel unen modelos con igual costo. La estrella es la solución exacta $(1/2, 2/3)$; la espiral roja muestra cómo las iteraciones se acercan a ella bajando por el valle.}}{14}{figure.1.2}\protected@file@percent }
+\newlabel{fig:descenso}{{1.2}{14}{Curvas de nivel del costo $J(w,b)$ y trayectoria del descenso por gradiente desde $(0,0)$ con $\alpha = 0.1$. Cada punto del plano es un modelo candidato; las curvas de nivel unen modelos con igual costo. La estrella es la solución exacta $(1/2, 2/3)$; la espiral roja muestra cómo las iteraciones se acercan a ella bajando por el valle}{figure.1.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.3}Solución exacta}{14}{subsection.1.10.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1.3}{\ignorespaces El paraboloide del costo. Cada punto $(w,b)$ del plano base tiene una altura: el MSE del modelo correspondiente. La superficie es un cuenco con un único fondo --- el mínimo global $(1/2, 2/3)$, marcado con la estrella. La curva roja es la trayectoria del descenso por gradiente: una caminata cuesta abajo donde cada paso va en la dirección de mayor pendiente local.}}{15}{figure.1.3}\protected@file@percent }
+\newlabel{fig:paraboloide}{{1.3}{15}{El paraboloide del costo. Cada punto $(w,b)$ del plano base tiene una altura: el MSE del modelo correspondiente. La superficie es un cuenco con un único fondo --- el mínimo global $(1/2, 2/3)$, marcado con la estrella. La curva roja es la trayectoria del descenso por gradiente: una caminata cuesta abajo donde cada paso va en la dirección de mayor pendiente local}{figure.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.4}Dos iteraciones de descenso por gradiente}{15}{subsection.1.10.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.5}Qué pasa con $\alpha $ grande}{16}{subsection.1.10.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.10.6}Lección}{16}{subsection.1.10.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.11}Implementación del descenso en Rust (hito m2)}{16}{section.1.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.1}Resultados}{16}{subsection.1.11.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.2}Lección de convergencia: el error de las 15 iteraciones}{16}{subsection.1.11.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.3}La misma iteración en TensorFlow}{16}{subsection.1.11.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.11.4}Comparación de tiempos: mismo hardware, tres modos}{17}{subsection.1.11.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1.12}Datos sintéticos: el primer experimento de aprendizaje}{17}{section.1.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.1}El generador de números aleatorios propio}{17}{subsection.1.12.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.2}La divergencia y el límite de la tasa}{18}{subsection.1.12.2}\protected@file@percent }
+\newlabel{sec:divergencia}{{1.12.2}{18}{La divergencia y el límite de la tasa}{subsection.1.12.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.12.3}El piso del costo}{18}{subsection.1.12.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Códigos fuente}{19}{appendix.Alph1}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{anexo:codigos}{{A}{19}{Códigos fuente}{appendix.Alph1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {A.1}Hito m1: álgebra lineal}{19}{section.Alph1.1}\protected@file@percent }
+\newlabel{anexo:m1-lib}{{A.1}{19}{\texttt {m1-algebra/src/lib.rs}}{lstlisting.Alph1.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.1}\texttt  {m1-algebra/src/lib.rs}}{19}{lstlisting.Alph1.1}\protected@file@percent }
+\newlabel{anexo:m1-main}{{A.2}{22}{\texttt {m1-algebra/src/main.rs}}{lstlisting.Alph1.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.2}\texttt  {m1-algebra/src/main.rs}}{22}{lstlisting.Alph1.2}\protected@file@percent }
+\newlabel{anexo:m1-ndarray}{{A.3}{22}{\texttt {m1-algebra/src/bin/con\_ndarray.rs}}{lstlisting.Alph1.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.3}\texttt  {m1-algebra/src/bin/con\_ndarray.rs}}{22}{lstlisting.Alph1.3}\protected@file@percent }
+\newlabel{anexo:m1-bench}{{A.4}{23}{\texttt {m1-algebra/src/bin/bench.rs}}{lstlisting.Alph1.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.4}\texttt  {m1-algebra/src/bin/bench.rs}}{23}{lstlisting.Alph1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.2}Hito m2: regresión lineal}{24}{section.Alph1.2}\protected@file@percent }
+\newlabel{anexo:m2-main}{{A.5}{24}{\texttt {m2-regresion/src/main.rs}}{lstlisting.Alph1.5}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.5}\texttt  {m2-regresion/src/main.rs}}{24}{lstlisting.Alph1.5}\protected@file@percent }
+\newlabel{anexo:m2-lib}{{A.6}{25}{\texttt {m2-regresion/src/lib.rs} (LCG y Box-Muller)}{lstlisting.Alph1.6}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.6}\texttt  {m2-regresion/src/lib.rs} (LCG y Box-Muller)}{25}{lstlisting.Alph1.6}\protected@file@percent }
+\newlabel{anexo:m2-exacta}{{A.7}{26}{\texttt {m2-regresion/src/bin/solucion\_exacta.rs}}{lstlisting.Alph1.7}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.7}\texttt  {m2-regresion/src/bin/solucion\_exacta.rs}}{26}{lstlisting.Alph1.7}\protected@file@percent }
+\newlabel{anexo:m2-sinteticos}{{A.8}{27}{\texttt {m2-regresion/src/bin/datos\_sinteticos.rs}}{lstlisting.Alph1.8}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.8}\texttt  {m2-regresion/src/bin/datos\_sinteticos.rs}}{27}{lstlisting.Alph1.8}\protected@file@percent }
+\newlabel{anexo:m2-rand}{{A.9}{28}{\texttt {m2-regresion/src/bin/con\_rand.rs}}{lstlisting.Alph1.9}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.9}\texttt  {m2-regresion/src/bin/con\_rand.rs}}{28}{lstlisting.Alph1.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.3}Benchmark en Python}{29}{section.Alph1.3}\protected@file@percent }
+\newlabel{anexo:py-bench}{{A.10}{29}{\texttt {python/bench.py}}{lstlisting.Alph1.10}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.10}\texttt  {python/bench.py}}{29}{lstlisting.Alph1.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.4}TensorFlow}{30}{section.Alph1.4}\protected@file@percent }
+\newlabel{anexo:tf-descenso}{{A.11}{30}{\texttt {python/tf\_descenso.py} (ejemplo del libro)}{lstlisting.Alph1.11}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.11}\texttt  {python/tf\_descenso.py} (ejemplo del libro)}{30}{lstlisting.Alph1.11}\protected@file@percent }
+\newlabel{anexo:tf-bench}{{A.12}{30}{\texttt {python/tf\_bench.py} (comparación de tiempos)}{lstlisting.Alph1.12}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.12}\texttt  {python/tf\_bench.py} (comparación de tiempos)}{30}{lstlisting.Alph1.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A.5}Candle (Rust)}{31}{section.Alph1.5}\protected@file@percent }
+\newlabel{anexo:candle}{{A.13}{31}{\texttt {m2-regresion/src/bin/comparar\_candle.rs}}{lstlisting.Alph1.13}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {A.13}\texttt  {m2-regresion/src/bin/comparar\_candle.rs}}{31}{lstlisting.Alph1.13}\protected@file@percent }
+\gdef \@abspage@last{32}

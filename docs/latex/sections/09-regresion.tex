@@ -1,101 +1,321 @@
 \section{Regresión lineal: derivación completa}
+Esta sección construye la regresión lineal desde cero, sin saltos.
+Cada derivación se acompaña del ejemplo concreto $x = (1, 2, 3)$,
+$y = (1, 2, 2)$, cuya solución exacta ya se conoce:
+$\hat{w} = \tfrac{1}{2}$, $\hat{b} = \tfrac{2}{3}$.
 
-\subsection{El problema}
-Tenemos $n$ observaciones $(x_i, y_i)$ con $x_i \in \mathbb{R}^d$ e
-$y_i \in \mathbb{R}$. Hipótesis: existe una relación lineal ruidosa
-\begin{equation}
-y_i = w^\top x_i + b + \varepsilon_i,
-\end{equation}
-con $\varepsilon_i$ errores aleatorios. Se busca estimar
-$w \in \mathbb{R}^d$ y $b \in \mathbb{R}$.
+\subsection{El problema concreto}
+Tres mediciones: $(1, 1)$, $(2, 2)$, $(3, 2)$. Queremos la recta
+$\hat{y} = wx + b$ que mejor las represente. ``Mejor'' todavía no
+significa nada: hay infinitas rectas (figura~\ref{fig:datos}); falta
+definir un criterio que las compare.
 
-En forma matricial: apilando las $x_i$ como filas de
-$X \in \mathbb{R}^{n \times d}$ y agregando una columna de unos para
-absorber el sesgo,
+\subsection{Definiendo ``mejor'': el error de una recta}
+Fijemos una recta candidata, por ejemplo $w = 1$, $b = 0$ (la recta
+$y = x$). Sus predicciones y errores son:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$x_i$ & $y_i$ & $\hat{y}_i = x_i$ & $r_i = y_i - \hat{y}_i$ \\
+\midrule
+1 & 1 & 1 & 0 \\
+2 & 2 & 2 & 0 \\
+3 & 2 & 3 & $-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+A $r_i$ lo llamamos \emph{residuo}: lo que la recta no explica del
+dato $i$. Queremos residuos pequeños \emph{en conjunto}. ¿Por qué no
+sumarlos directamente? Porque se cancelan: $+1$ y $-1$ suman $0$ y
+parecería que no hay error. Dos escapes naturales:
+\begin{itemize}
+\item \textbf{Valor absoluto} $\sum_i |r_i|$: válido, pero la función
+valor absoluto no es derivable en 0, lo que complica el cálculo.
+\item \textbf{Cuadrado} $\sum_i r_i^2$: derivable en todas partes,
+penaliza errores grandes de forma creciente ($2^2 = 4$ pesa cuatro
+veces más que $1^2 = 1$), y --- como se verá --- tiene una
+justificación probabilística.
+\end{itemize}
+Dividimos entre $n$ para que el criterio no dependa de la cantidad de
+datos, y definimos la \emph{función de costo}:
 \begin{equation}
-X = \begin{pmatrix} x_1^\top & 1 \\ \vdots & \vdots \\ x_n^\top & 1 \end{pmatrix}
-\in \mathbb{R}^{n \times (d+1)}, \qquad
-\beta = \begin{pmatrix} w \\ b \end{pmatrix} \in \mathbb{R}^{d+1},
+J(w, b) = \frac{1}{n} \sum_{i=1}^{n} \left(y_i - w x_i - b\right)^2.
 \end{equation}
-y el modelo es una única matriz-vector:
-\begin{equation}
-\hat{y} = X\beta.
-\end{equation}
+Para la recta $y = x$: $J = \tfrac{1}{3}(0^2 + 0^2 + (-1)^2) =
+\tfrac{1}{3}$. El problema quedó definido: \textbf{encontrar
+$(w, b)$ que minimice $J$}.
 
-\subsection{De dónde sale el error cuadrático: máxima verosimilitud}
-El MSE no es una elección arbitraria: es la consecuencia de asumir
-errores gaussianos. Si $\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$
-i.i.d., entonces $y_i \sim \mathcal{N}(w^\top x_i + b, \sigma^2)$ y la
-verosimilitud es
+\subsection{De dónde sale el cuadrado: máxima verosimilitud}
+El cuadrado no es solo una conveniencia: es lo que resulta de
+preguntarse ``¿bajo qué supuesto sobre el ruido la recta más
+verosímil es la del mínimo cuadrado?''.
+
+Supongamos que cada medición es la recta verdadera más un error
+aleatorio: $y_i = w x_i + b + \varepsilon_i$, con
+$\varepsilon_i \sim \mathcal{N}(0, \sigma^2)$ independientes. La
+densidad de una gaussiana es
+$f(z) = \frac{1}{\sqrt{2\pi\sigma^2}} e^{-z^2 / 2\sigma^2}$, así que
+la probabilidad de observar $y_i$ dado el modelo es
+$f(y_i - w x_i - b)$. La \emph{verosimilitud} del modelo completo es
+el producto de las probabilidades individuales (por independencia):
 \begin{equation}
-L(\beta) = \prod_{i=1}^n \frac{1}{\sqrt{2\pi\sigma^2}}
-\exp\!\left(-\frac{(y_i - x_i^\top \beta)^2}{2\sigma^2}\right).
+L(w, b) = \prod_{i=1}^{n} \frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left(-\frac{(y_i - w x_i - b)^2}{2\sigma^2}\right).
 \end{equation}
-Maximizar $L$ equivale a minimizar $-\log L$; los términos que dependen
-de $\beta$ dan
+El estimador de máxima verosimilitud es el $(w,b)$ que hace más
+probables los datos observados, es decir, el que maximiza $L$.
+Maximizar un producto de exponenciales es incómodo; aplicamos log
+(creciente, preserva el máximo) y simplificamos paso a paso:
+\begin{align}
+\log L &= \sum_{i=1}^n \log\!\left( \frac{1}{\sqrt{2\pi\sigma^2}} \right)
+- \frac{1}{2\sigma^2}\sum_{i=1}^n (y_i - w x_i - b)^2 \\
+&= \text{constante} - \frac{n}{2\sigma^2} \cdot J(w,b).
+\end{align}
+Maximizar $\log L$ equivale a \emph{minimizar} $J$: aparece el error
+cuadrático medio como consecuencia del supuesto gaussiano. \subsubsection*{Otra densidad, otro criterio}
+¿Por qué detenerse en la gaussiana? Repitamos la deducción con
+otra densidad y veremos que \emph{el criterio de bondad cambia con el
+supuesto sobre el ruido}. La densidad de Laplace es
+$f(z) = \frac{1}{2s} e^{-|z|/s}$: igual de simétrica que la
+gaussiana pero con colas más pesadas (decae como $e^{-|z|}$ frente
+a $e^{-z^2}$). Repitiendo los mismos pasos: la verosimilitud es
 \begin{equation}
-\hat\beta = \arg\min_\beta \underbrace{\frac{1}{n}\sum_{i=1}^n
-(y_i - x_i^\top \beta)^2}_{J(\beta)\ \text{(MSE)}}.
+L(w,b) = \prod_{i=1}^n \frac{1}{2s} \exp\!\left(-\frac{|y_i -
+w x_i - b|}{s}\right),
 \end{equation}
-Con ruido de Laplace saldría minimizar valores absolutos; de ahí vienen
-las distintas funciones de costo.
+y su logaritmo
+\begin{equation}
+\log L = \text{constante} - \frac{1}{s} \sum_{i=1}^n |r_i|.
+\end{equation}
+Maximizar equivale a minimizar $\frac{1}{n}\sum_i |r_i|$: el
+\emph{error absoluto medio} (MAE). La elección entre MSE y MAE no
+es, entonces, una preferencia estética: es una hipótesis sobre
+el ruido. Y tiene una consecuencia práctica: como la Laplace
+perdona desviaciones grandes, el MAE es menos sensible a valores
+atípicos que el MSE, que los castiga cuadráticamente --- un
+matiz que importará al trabajar con datos reales.
+
+\medskip
+\noindent\textbf{El criterio ``mejor'' ya tiene fundamentos:} lo que
+minimiza un estimador depende de qué clase de error creemos que
+cometen nuestros datos.
+
+
+\subsection{Minimizar $J$: derivadas paso a paso}\label{sec:derivadas}
+$J$ depende de dos variables; su mínimo está donde ambas derivadas
+parciales se anulan. Derivamos respecto de $w$ con cuidado de no
+saltar nada. Fijemos un solo término de la suma y llamemos
+$g(w) = (y_i - w x_i - b)^2$. Es una composición: exterior, el
+cuadrado; interior, el residuo. Regla de la cadena:
+$g'(w) = 2(y_i - w x_i - b) \cdot \frac{\partial}{\partial w}(y_i -
+w x_i - b) = 2 r_i \cdot (-x_i)$. La derivada del residuo respecto de
+$w$ es simplemente $-x_i$ (la pendiente del residuo: si $x_i = 3$,
+aumentar $w$ en un centavo cambia la predicción en tres). Respecto de
+$b$: el residuo cambia uno a uno, así que $\frac{\partial r_i}{\partial
+b} = -1$ y $g'(b) = 2 r_i \cdot (-1)$.
+
+La derivada de una suma es la suma de derivadas, y el factor
+$\tfrac{1}{n}$ sale multiplicando:
+\begin{align}
+\frac{\partial J}{\partial w} &= -\frac{2}{n}\sum_{i=1}^n r_i x_i,
+\qquad
+\frac{\partial J}{\partial b} &= -\frac{2}{n}\sum_{i=1}^n r_i,
+\end{align}
+con $r_i = y_i - w x_i - b$. Comprobación con números en $(w,b) =
+(0,0)$: los residuos son $y$ mismo, $(1,2,2)$, y
+\begin{equation}
+\frac{\partial J}{\partial w} = -\tfrac{2}{3}(1\cdot 1 + 2\cdot 2
++ 2\cdot 3) = -\tfrac{22}{3}, \qquad
+\frac{\partial J}{\partial b} = -\tfrac{2}{3}(1+2+2) = -\tfrac{10}{3}.
+\end{equation}
+Signo e interpretación: el gradiente es negativo, así que $J$
+\emph{crece} si aumentamos $w$ o $b$ desde $(0,0)$... espera: el
+gradiente negativo significa que $J$ \emph{decrece} al aumentar los
+parámetros (derivada negativa = función decreciente hacia la derecha).
+Eso coincide con la intuición: desde la recta $y = 0$, subir la
+pendiente acerca la recta a los datos.
+
+\subsection{Forma matricial: de sumatorias a productos de m1}
+Con $n$ datos y una variable, las sumatorias son manejables; con miles
+de datos y decenas de variables, no. La forma matricial compacta las
+mismas operaciones en los objetos del hito m1. La construcción, paso
+a paso:
+\begin{enumerate}
+\item Apilar los datos como filas de una matriz, agregando una columna
+de unos para absorber el sesgo:
+$X = \begin{pmatrix} 1 & 1 \\ 2 & 1 \\ 3 & 1 \end{pmatrix} \in
+\mathbb{R}^{n \times 2}$, $\beta = \begin{pmatrix} w \\ b
+\end{pmatrix}$.
+\item El vector de predicciones es un matvec: $\hat{y} = X\beta$.
+Comprobación con la definición de matvec (sección~\ref{sec:matrices}):
+fila 1: $1\cdot w + 1\cdot b = wx_1 + b$ \checkmark.
+\item El vector de residuos es una resta de vectores: $r = y - X\beta$.
+\item El costo es un producto escalar: $J = \tfrac{1}{n} r^\top r$
+(pues $r^\top r = \sum_i r_i^2$, definición misma del producto
+escalar).
+\end{enumerate}
+Nada nuevo matemáticamente: es la misma suma escrita con las
+operaciones de m1, lista para escalar.
 
 \subsection{La solución exacta: ecuaciones normales}
-Expandiendo $J(\beta) = \frac{1}{n}\|y - X\beta\|^2$ con
-$\|v\|^2 = v^\top v$:
-\begin{equation}
-J(\beta) = \frac{1}{n}\left( y^\top y - 2\beta^\top X^\top y
-+ \beta^\top X^\top X \beta \right).
-\end{equation}
-Condición de primer orden $\nabla_\beta J = 0$, usando que el gradiente
-de $\beta^\top A \beta$ es $2A\beta$ para $A$ simétrica y el de
-$\beta^\top c$ es $c$:
-\begin{equation}
-\nabla_\beta J = \frac{2}{n}\left( X^\top X \beta - X^\top y \right) = 0
-\quad\Longrightarrow\quad \boxed{(X^\top X)\,\beta = X^\top y}
-\end{equation}
-Las \emph{ecuaciones normales}. Como $X^\top(y - X\beta) = 0$, el
-residuo es ortogonal al espacio columna de $X$: $\hat{y} = X\hat\beta$
-es la proyección ortogonal de $y$ sobre ese espacio. Geometricamente,
-la regresión lineal es proyección.
+\textbf{Objetivo:} hallar el $(w,b)$ donde el gradiente se anula.
+Ya tenemos el gradiente en forma de sumatorias (sección~\ref{sec:derivadas});
+aquí lo rederivamos desde la forma matricial, que es la que escala.
+El camino tiene cuatro pasos: expandir el costo, derivar término a
+término, igualar a cero, y resolver.
 
-$X^\top X$ es invertible si $\text{rango}(X) = d+1$. Costo de resolver:
-$O(d^3)$.
-
-\subsection{Descenso por gradiente}
-La solución exacta falla con $d$ grande o $X^\top X$ mal condicionada.
-Alternativa universal: iterar contra el gradiente. Con una variable,
-regla de la cadena sobre $J(w) = \frac{1}{n}\sum_i (y_i - w x_i - b)^2$:
+\subsubsection*{Paso 1: expandir el costo}
+Partimos de $nJ(\beta) = (y - X\beta)^\top (y - X\beta)$ y
+distribuimos el producto como con números, término a término:
 \begin{equation}
-\frac{\partial J}{\partial w} = \frac{2}{n}\sum_i (y_i - w x_i - b)(-x_i),
+nJ = \underbrace{y^\top y}_{\text{constante}}
+- \underbrace{y^\top X \beta}_{\text{lineal en } \beta}
+- \underbrace{\beta^\top X^\top y}_{\text{lineal en } \beta}
++ \underbrace{\beta^\top X^\top X \beta}_{\text{cuadrático en } \beta}.
+\end{equation}
+¿Por qué los dos términos lineales se combinan en
+$-2\beta^\top X^\top y$? Porque ambos son \emph{números} ($1\times 1$),
+y trasponer un número no lo cambia: $(y^\top X \beta)^\top = \beta^\top
+X^\top y$, así que $y^\top X \beta = \beta^\top X^\top y$. Comprobación
+con el ejemplo: $y^\top X = (11,\ 5)$, así que este término es
+$11w + 5b$, y aparece dos veces: $-2(11w + 5b)$.
+
+\subsubsection*{Paso 2: derivar cada término respecto de $\beta$}
+Derivamos coordenada a coordenada, sin fórmulas citadas de memoria.
+\begin{itemize}
+\item \textbf{Constante:} $\nabla_\beta\, y^\top y = 0$.
+\item \textbf{Lineal:} para $c \in \mathbb{R}^2$ fijo,
+$c^\top \beta = c_1 \beta_1 + c_2 \beta_2$, y cada derivada parcial
+es inmediata: $\frac{\partial}{\partial \beta_k} c^\top \beta = c_k$.
+Es decir, $\nabla_\beta\, c^\top \beta = c$. Con el ejemplo:
+$\nabla (11w + 5b) = (11, 5)$.
+\item \textbf{Cuadrático:} sea $A$ una matriz $2\times 2$
+\emph{simétrica} ($a_{12} = a_{21}$; y $X^\top X$ siempre lo es,
+pues $(X^\top X)^\top = X^\top X$). Escribamos el producto sin
+notación:
+\begin{equation}
+\beta^\top A \beta = a_{11}\beta_1^2 + a_{12}\beta_1\beta_2 +
+a_{21}\beta_2\beta_1 + a_{22}\beta_2^2 = a_{11}\beta_1^2 +
+2a_{12}\beta_1\beta_2 + a_{22}\beta_2^2,
+\end{equation}
+donde los dos términos cruzados se fusionaron gracias a la simetría
+--- \emph{ahí} se usa la hipótesis. Ahora las parciales, una a una:
+\begin{equation}
+\frac{\partial}{\partial \beta_1} \beta^\top A \beta = 2a_{11}\beta_1
++ 2a_{12}\beta_2 = 2(A\beta)_1, \qquad
+\frac{\partial}{\partial \beta_2} \beta^\top A \beta = 2(A\beta)_2.
+\end{equation}
+En general: $\nabla_\beta\, \beta^\top A \beta = 2A\beta$ si $A$ es
+simétrica. Comprobación con el ejemplo, $A = X^\top X =
+\begin{pmatrix} 14 & 6 \\ 6 & 3 \end{pmatrix}$:
+$\beta^\top A \beta = 14w^2 + 12wb + 3b^2$, y efectivamente
+$\frac{\partial}{\partial w} = 28w + 12b = 2(14w + 6b)$.
+\end{itemize}
+
+\subsubsection*{Paso 3: igualar a cero}
+Uniendo las tres derivadas:
+\begin{equation}
+n\,\nabla_\beta J = -2X^\top y + 2 X^\top X \beta = 0
+\quad\Longrightarrow\quad
+\boxed{X^\top X\,\beta = X^\top y} \qquad \text{(ecuaciones normales)}
+\end{equation}
+El sistema tiene solución única si $X^\top X$ es invertible, lo cual
+equivale a que las columnas de $X$ sean linealmente independientes
+(en el ejemplo: la columna $(1,2,3)$ y la de unos no son múltiplos,
+claramente).
+
+\subsubsection*{Paso 4: resolver el ejemplo}
+\begin{equation}
+14w + 6b = 11, \qquad 6w + 3b = 5.
+\end{equation}
+Eliminación: multiplicando la segunda ecuación por 2,
+$12w + 6b = 10$; restando de la primera, $2w = 1$, así
+$w = \tfrac{1}{2}$; sustituyendo, $b = \tfrac{5 - 3}{3} =
+\tfrac{2}{3}$. Solución exacta: $\left(\tfrac{1}{2},
+\tfrac{2}{3}\right)$ --- la misma a la que converge el descenso por
+gradiente (sección 1.10.4).
+
+\subsubsection*{Por qué ``normales'': la lectura geométrica}
+Reescribamos el sistema: $X^\top X \beta = X^\top y$ equivale a
+\begin{equation}
+X^\top (y - X\beta) = X^\top r = 0.
+\end{equation}
+Es decir: el residual es ortogonal a \emph{cada columna} de $X$. Como
+el espacio columna es el conjunto de vectores $X\beta$ (todas las
+predicciones posibles del modelo lineal), la condición dice que el
+residuo es perpendicular a ese espacio; la predicción $\hat{y} = X\beta$
+es, por tanto, la \textbf{proyección ortogonal de $y$ sobre el espacio
+columna}. La regresión lineal es proyección: la recta es la sombra de
+los datos sobre el espacio de las rectas. Verificación numérica: con
+$\hat{y} = \left(\tfrac{7}{6}, \tfrac{5}{3}, \tfrac{13}{6}\right)$,
+los residuos son $r = \left(-\tfrac{1}{6}, \tfrac{1}{3},
+-\tfrac{1}{6}\right)$, y
+\begin{equation}
+\begin{pmatrix} 1 & 2 & 3 \\ 1 & 1 & 1 \end{pmatrix}
+\begin{pmatrix} -\tfrac{1}{6} \\[2pt] \tfrac{1}{3} \\[2pt] -\tfrac{1}{6} \end{pmatrix}
+= \begin{pmatrix} -\tfrac{1}{6} + \tfrac{2}{3} - \tfrac{1}{2} \\[2pt] 0 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 0 \end{pmatrix}.
+\end{equation}
+Dos preguntas legítimas quedan: ¿cómo sabemos que este punto crítico es
+un \emph{mínimo} y no un máximo o punto silla? Y si no podemos resolver
+el sistema, ¿qué hacemos? La primera tiene respuesta corta: $J$ es un
+paraboloide (figura~\ref{fig:paraboloide}) --- su Hessiana $X^\top X$
+es semidefinida positiva ---, así que el único punto crítico es el
+mínimo global. La segunda pregunta ocupa la siguiente subsección.
+
+\subsection{Descenso por gradiente: la idea y la regla}
+La sección anterior obtuvo la respuesta \emph{de una vez}: plantear
+las ecuaciones normales y resolver el sistema. A ese tipo de método
+se le llama \emph{directo} o \emph{exacto}, y es satisfactorio
+mientras el sistema sea pequeño. Pero tiene dos costos que crecen
+rápido con la dimensión $d$ de $\beta$: resolver el sistema cuesta
+$O(d^3)$ operaciones y formar $X^\top X$ cuesta $O(nd^2)$ en memoria;
+con $d$ en los millones (una red neuronal), plantear el sistema ya es
+inviable, y $X^\top X$ puede además ser mal condicionada o singular.
+
+El descenso por gradiente es la alternativa: un método
+\emph{iterativo} que no resuelve nada de golpe, sino que \emph{mejora}
+la solución paso a paso usando únicamente el gradiente, que siempre
+es calculable con dos productos matvec. El trato es claro: miles de
+iteraciones baratas en lugar de una solución cara. La hipótesis del
+método es que, moviéndose repetidamente un poco contra el
+gradiente, la sucesión de aproximaciones converge al mínimo. La intuición: $J$ es un valle
+(figura~\ref{fig:paraboloide}); para descender, damos un paso en la
+dirección \emph{opuesta} a la de mayor pendiente, que es la del
+gradiente. La regla, coordenada a coordenada:
+\begin{equation}
+w \leftarrow w - \alpha\,\frac{\partial J}{\partial w},
 \qquad
-\frac{\partial J}{\partial b} = \frac{2}{n}\sum_i (y_i - w x_i - b)(-1).
+b \leftarrow b - \alpha\,\frac{\partial J}{\partial b},
 \end{equation}
-El gradiente apunta en la dirección de mayor crecimiento; el mínimo se
-alcanza yendo en contra:
+con $\alpha > 0$ la \emph{tasa de aprendizaje}: qué tan largo es el
+paso. En forma vectorial, con las sumatorias ya derivadas:
 \begin{equation}
-w \leftarrow w - \alpha \frac{\partial J}{\partial w}, \qquad
-b \leftarrow b - \alpha \frac{\partial J}{\partial b}.
+\begin{pmatrix} w \\ b \end{pmatrix}
+\leftarrow
+\begin{pmatrix} w \\ b \end{pmatrix}
++ \frac{2\alpha}{n}\, X^\top r.
 \end{equation}
-Vectorialmente, con el residual $r = y - X\beta$:
+Cada iteración cuesta dos productos matvec ($X\beta$ y $X^\top r$) ---
+exactamente las operaciones de m1. La trayectoria completa, iteración
+por iteración con fracciones, está en la sección 1.10.4.
+
+\subsection{Convergencia: qué controla la tasa $\alpha$}
+Cerca del mínimo, $J$ se aproxima por su forma cuadrática
+$\tfrac{1}{2}(\beta - \beta^*)^\top H (\beta - \beta^*)$, donde
+$H = \tfrac{2}{n}X^\top X$ es la matriz hessiana (segundas derivadas).
+La iteración del error es $e_{t+1} = (I - \alpha H)e_t$: cada
+autovalor $\lambda$ de $H$ produce un modo que decae como
+$(1 - \alpha\lambda)^t$. Para que \emph{ningún} modo crezca se
+requiere $|1 - \alpha\lambda_{\max}| < 1$, es decir:
 \begin{equation}
-\beta \leftarrow \beta + \frac{2\alpha}{n} X^\top r.
+\alpha < \frac{2}{\lambda_{\max}(H)} = \frac{n}{\lambda_{\max}(X^\top X)}.
 \end{equation}
-Todo el aprendizaje es álgebra lineal aplicada repetidamente: dos
-matvec por iteración.
-
-\subsection{Convergencia y la tasa $\alpha$}
-Cerca del óptimo $J$ se comporta como
-$\frac{\lambda}{2}(\beta - \beta^*)^2$ y la iteración cumple
-$\beta_{t+1} - \beta^* = (1 - \alpha\lambda)(\beta_t - \beta^*)$:
-converge solo si $|1 - \alpha\lambda| < 1$, es decir, $\alpha < 2/\lambda$.
-$\alpha$ pequeño converge lento y seguro; $\alpha$ grande puede diverger.
-
-\subsection{Plan de implementación (hito m2)}
-\begin{enumerate}
-\item Datos sintéticos con $w, b$ conocidos: el estimador debe
-recuperarlos.
-\item MSE y su gradiente con las estructuras del hito 1.
-\item Descenso por gradiente registrando $J$ por iteración.
-\item Verificación contra la solución exacta: ambas deben coincidir.
-\end{enumerate}
+Tres consecuencias prácticas: (1) si $\alpha$ supera el límite, el
+modo más rápido oscila y diverge --- verificado experimentalmente en
+la sección 1.12.2; (2) la convergencia total la gobierna el modo
+\emph{lento}, con factor $(1 - \alpha\lambda_{\min})$: puede haber que
+esperar muchas iteraciones aunque el límite de $\alpha$ permita pasos
+grandes; (3) como $\lambda_{\max}$ crece con la escala de $X$, el
+límite depende de los datos --- normalizarlos estabiliza esta
+dependencia (hito m3).

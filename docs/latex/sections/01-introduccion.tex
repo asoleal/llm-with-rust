@@ -1,7 +1,62 @@
 \section{Introducción}
-Este documento documenta el hito 1 del proyecto \texttt{llm-with-rust}:
-la implementación de las operaciones de álgebra lineal fundamentales
-para inteligencia artificial, primero a mano en Rust, luego con la
-librería \texttt{ndarray}, y su comparación de rendimiento contra Python.
-Regla del proyecto: cada hito debe pasar sus verificaciones numéricas
-antes de pasar al siguiente.
+
+\subsection{De qué trata este libro}
+Este documento acompaña el repositorio \texttt{llm-with-rust}, un
+proyecto de aprendizaje y docencia que construye, desde cero y en
+Rust, los componentes de la inteligencia artificial moderna, con la
+ambición final de llegar a un modelo de lenguaje (LLM) pequeño pero
+real. La premisa es simple: \textbf{no se usa ninguna librería de
+machine learning hasta poder derivar e implementar a mano lo que esa
+librería hace}. Solo así se sabe qué se está delegando, y solo así se
+puede tomar toda la potencia de las herramientas profesionales.
+
+\subsection{El método: tres capas por concepto}
+Cada concepto se trabaja en tres capas, en este orden:
+\begin{enumerate}
+\item \textbf{Matemática.} Definiciones y derivaciones formales
+(teoremas, demostraciones, condiciones de validez).
+\item \textbf{Implementación propia.} Código Rust sin dependencias de
+ML, con verificación numérica: cada resultado se compara contra
+valores calculados a mano con fracciones exactas.
+\item \textbf{Librería profesional.} La misma operación con la
+herramienta estándar del ecosistema (\texttt{ndarray}, \texttt{rand}),
+más un análisis honesto de qué se gana y qué se pierde.
+\end{enumerate}
+Las fracciones exactas son la firma del método: si el programa no
+reproduce $\tfrac{11}{15}$ o $\tfrac{2}{3}$, el bug está en el código,
+no en la matemática. Varias veces en el proyecto fueron los
+\texttt{assert} los que detectaron errores en los valores de
+referencia, y esa es su función.
+
+\subsection{Hoja de ruta}
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+Hito & Contenido & Estado \\
+\midrule
+m1 & Álgebra lineal: vectores, matrices, benchmark & Completado \\
+m2 & Regresión lineal: gradiente, ecuaciones normales, ruido & Completado \\
+m3 & Red neuronal: perceptrón multicapa, backpropagation & Pendiente \\
+m4 & Activaciones: softmax, cross-entropy, regularización & Pendiente \\
+m5 & Embeddings: one-hot, word2vec & Pendiente \\
+m6 & Atención: arquitectura transformer & Pendiente \\
+m7 & GPT-mini: LLM pequeño entrenado desde cero & Pendiente \\
+m8 & Inferencia: tokenización y generación & Pendiente \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Estructura del documento}
+El capítulo 1 desarrolla los hitos m1 y m2 con toda la formalidad:
+fundamentos matemáticos, ejemplos con números exactos, figuras y las
+lecciones de cada experimento (incluidas las divergencias y los
+errores de referencia, que también enseñan). Los códigos fuente
+completos se recogen en el anexo~\ref{anexo:codigos}, incluidos
+automáticamente desde el repositorio al compilar.
+
+\subsection{Convenciones}
+Los datos de los ejemplos se eligen con soluciones exactas en
+fracciones para permitir verificación a mano. Las tolerancias de los
+\texttt{assert} se derivan de cotas estadísticas, no se fijan por
+ensayo. Todo experimento es reproducible: las semillas de los
+generadores aleatorios están fijas en el código.

@@ -4,9 +4,8 @@ figura de arquitectura que se usará en adelante: cada hito es un crate
 del workspace que reutiliza los anteriores). El programa implementa
 el MSE, su gradiente y la regla de actualización, y verifica cada
 número contra el ejemplo de la sección 1.10.
+El código es el listado~\ref{anexo:m2-main}.
 
-\subsection{Código}
-\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/main.rs}}]{../../m2-regresion/src/main.rs}
 
 \subsection{Resultados}
 \begin{verbatim}
@@ -43,3 +42,67 @@ tiene una consecuencia incómoda: $\alpha = 0.1$ converge
 estabilidad. Este cuello de botella ---la dirección de menor curvatura
 domina la tasa--- reaparecerá en redes neuronales y motivará los
 métodos adaptativos (momentum, Adam) de capítulos posteriores.
+
+\subsection{La misma iteración en TensorFlow}
+El ejemplo completo se repite en TensorFlow (código en el
+listado~\ref{anexo:tf-descenso}): mismos datos, mismo $\alpha = 0.1$,
+mismos 300 pasos. Los resultados coinciden con Rust \emph{dígito por
+dígito}: $w = 0.500111$, $b = 0.666414$. La única diferencia entre los
+programas es quién deriva: en Rust derivamos $J$ a mano (sección~%
+\ref{sec:derivadas}); en TensorFlow el gradiente lo calcula
+\emph{diferenciación automática} (\texttt{GradientTape}). La matemática
+es la misma; el trabajo de derivar ya está delegado.
+
+\subsection{Comparación de tiempos: mismo hardware, tres modos}
+Con el experimento de la sección~\ref{sec:divergencia} ($n = 1000$
+datos, 2000 pasos), midiendo en la misma CPU:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Implementación & Tiempo (2000 pasos) & vs Rust \\
+\midrule
+Rust nativo (release) & 1.24 ms & $1\times$ \\
+Candle (autodiff, CPU) & 22.5 ms & $18\times$ \\
+TensorFlow grafo (\texttt{@tf.function}) & 160.8 ms & $130\times$ \\
+TensorFlow eager & 1863.5 ms & $1500\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tres enseñanzas de esta tabla. \textbf{(1) La comparación justa controla
+el modo de ejecución, no solo el hardware.} Los tres números son la
+misma CPU; los 1500$\times$ de \emph{eager} no son culpa del procesador
+sino del intérprete: en modo \emph{eager} cada paso reconstruye el grafo
+de Python. Compilar con \texttt{@tf.function} recupera un factor 12.
+
+\textbf{(2) El \emph{overhead} fijo domina cuando el problema es
+pequeño.} Cada paso de TensorFlow lanza varias invocaciones de kernel
+y mantiene la cinta de gradiente, con costos fijos de microsegundos
+cada una; el paso de Rust es un único bucle que cabe en caché. Con
+$10^7$ operaciones en total, el cómputo real es una fracción
+despreciable del costo del framework --- y una GPU no cambiaría eso:
+mover los datos al acelerador cuesta más que calcularlos.
+
+\textbf{(3) La ventaja del framework aparece en la escala donde el
+cómputo sí domina.} Con lotes de cientos de miles de datos y modelos de
+millones de parámetros, el costo fijo se amortiza y el hardware
+paralelo (y la GPU, si está disponible) rinde; por eso el ecosistema de
+IA vive ahí. El experimento con Candle (listado~\ref{anexo:candle}) cierra el
+círculo: reproduce $w = 2.0038$, $b = 0.9564$ \emph{exactamente},
+porque el dataset (LCG, semilla 12345) y la matemática son los
+mismos --- el autodiff calcula precisamente el gradiente que derivamos
+a mano en la sección~\ref{sec:derivadas}. Sus 22.5 ms (18$\times$
+el nativo) muestran que el costo fijo del framework existe también
+en Rust (alojamiento de tensores y grafo de autodiff por paso), aunque
+resulta 7$\times$ menor que cruzar el puente Python--C de TensorFlow.
+La metodología del proyecto se sostiene: \emph{implementar
+a mano para entender, usar el framework para escalar} --- y ahora ya
+sabemos cuánto cuesta cada opción en tiempo real.
+
+Las estimaciones numéricas difieren levemente entre Rust
+$(2.0038, 0.9564)$ y TensorFlow $(2.0009, 0.9866)$ porque los conjuntos
+de datos son distintas realizaciones del ruido (LCG con semilla 12345
+frente a NumPy); ambas caen dentro de la tolerancia estadística de la
+sección~\ref{sec:divergencia}.
+
