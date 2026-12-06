@@ -5,3 +5,5 @@ edition = "2024"
 
 [dependencies]
 m1-algebra = { version = "0.1.0", path = "../m1-algebra" }
+rand = "0.10.4"
+rand_distr = "0.6.0"

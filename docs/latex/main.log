@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026/Arch Linux) (preloaded format=xelatex 2026.11.28)  6 DEC 2026 08:19
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026/Arch Linux) (preloaded format=xelatex 2026.11.28)  6 DEC 2026 08:31
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -471,37 +471,39 @@ LaTeX Info: Redefining \% on input line 119.
  [8])
 (../../m1-algebra/src/main.rs
 Missing character: There is no ✔ (U+2714) in font [lmmono10-regular]:!
-)) (./sections/04-ndarray.tex (../../m1-algebra/src/bin/con_ndarray.rs
-LaTeX Info: Redefining \. on input line 20.
-LaTeX Info: Redefining \% on input line 20.
+)) (./sections/04-ndarray.tex
+Underfull \vbox (badness 3158) has occurred while \output is active []
+
+LaTeX Info: Redefining \. on input line 5.
+LaTeX Info: Redefining \% on input line 5.
  [9]
+(../../m1-algebra/src/bin/con_ndarray.rs
+LaTeX Info: Redefining \. on input line 51.
+LaTeX Info: Redefining \% on input line 51.
+ [10]
 Missing character: There is no ✔ (U+2714) in font [lmmono10-regular]:!
 )) (./sections/05-benchmark.tex (../../m1-algebra/src/bin/bench.rs
-LaTeX Info: Redefining \. on input line 9.
-LaTeX Info: Redefining \% on input line 9.
- [10]))
-(./sections/06-resultados.tex) (./sections/07-analisis.tex
-Underfull \vbox (badness 1960) has occurred while \output is active []
-
-LaTeX Info: Redefining \. on input line 7.
-LaTeX Info: Redefining \% on input line 7.
- [11])
+LaTeX Info: Redefining \. on input line 41.
+LaTeX Info: Redefining \% on input line 41.
+ [11]))
+(./sections/06-resultados.tex) (./sections/07-analisis.tex)
 (./sections/08-python.tex
 (/usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
-) (../../python/bench.py)) (./sections/09-regresion.tex
-LaTeX Info: Redefining \. on input line 8.
-LaTeX Info: Redefining \% on input line 8.
- [12]
-LaTeX Info: Redefining \. on input line 73.
-LaTeX Info: Redefining \% on input line 73.
+) (../../python/bench.py
+LaTeX Info: Redefining \. on input line 18.
+LaTeX Info: Redefining \% on input line 18.
+
+[12])) (./sections/09-regresion.tex
+LaTeX Info: Redefining \. on input line 49.
+LaTeX Info: Redefining \% on input line 49.
  [13]) (./sections/10-ejemplo-detallado.tex
-File: figs/fig_datos_recta.pdf Graphic file (type pdf)
-<use figs/fig_datos_recta.pdf>
-LaTeX Info: Redefining \. on input line 40.
-LaTeX Info: Redefining \% on input line 40.
+LaTeX Info: Redefining \. on input line 10.
+LaTeX Info: Redefining \% on input line 10.
 
 [14]
+File: figs/fig_datos_recta.pdf Graphic file (type pdf)
+<use figs/fig_datos_recta.pdf>
 File: figs/fig_descenso.pdf Graphic file (type pdf)
 <use figs/fig_descenso.pdf>
 
@@ -510,27 +512,38 @@ LaTeX Warning: `h' float specifier changed to `ht'.
 
 File: figs/fig_paraboloide_alta.pdf Graphic file (type pdf)
 <use figs/fig_paraboloide_alta.pdf>
+LaTeX Info: Redefining \. on input line 86.
+LaTeX Info: Redefining \% on input line 86.
+[15]
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
-LaTeX Info: Redefining \. on input line 114.
-LaTeX Info: Redefining \% on input line 114.
-[15]
+LaTeX Info: Redefining \. on input line 126.
+LaTeX Info: Redefining \% on input line 126.
+[16]
 LaTeX Info: Redefining \. on input line 163.
 LaTeX Info: Redefining \% on input line 163.
- [16]) (./sections/11-m2-rust.tex
-LaTeX Info: Redefining \. on input line 9.
-LaTeX Info: Redefining \% on input line 9.
- [17] (../../m2-regresion/src/main.rs
-LaTeX Info: Redefining \. on input line 56.
-LaTeX Info: Redefining \% on input line 56.
-
-[18]
+ [17]) (./sections/11-m2-rust.tex (../../m2-regresion/src/main.rs
+LaTeX Info: Redefining \. on input line 36.
+LaTeX Info: Redefining \% on input line 36.
+ [18]
 Missing character: There is no ✔ (U+2714) in font [lmmono10-regular]:!
-))
-LaTeX Info: Redefining \. on input line 66.
-LaTeX Info: Redefining \% on input line 66.
- [19] (./main.aux
+)) (./sections/12-datos-sinteticos.tex
+LaTeX Info: Redefining \. on input line 1.
+LaTeX Info: Redefining \% on input line 1.
+ [19]
+(../../m2-regresion/src/bin/datos_sinteticos.rs
+LaTeX Info: Redefining \. on input line 17.
+LaTeX Info: Redefining \% on input line 17.
+ [20]
+Missing character: There is no ✔ (U+2714) in font [lmmono10-regular]:!
+) (../../m2-regresion/src/lib.rs
+LaTeX Info: Redefining \. on input line 15.
+LaTeX Info: Redefining \% on input line 15.
+ [21]))
+LaTeX Info: Redefining \. on input line 67.
+LaTeX Info: Redefining \% on input line 67.
+ [22] (./main.aux
 LaTeX Info: Redefining \. on input line 8.
 LaTeX Info: Redefining \% on input line 8.
 )
@@ -540,12 +553,12 @@ L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 8972 strings out of 468168
- 186828 string characters out of 5438843
- 1389375 words of memory out of 5000000
- 37548 multiletter control sequences out of 15000+600000
+ 9022 strings out of 468168
+ 187900 string characters out of 5438843
+ 1390981 words of memory out of 5000000
+ 37589 multiletter control sequences out of 15000+600000
  635781 words of font info for 93 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 73i,10n,77p,503b,1921s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 73i,10n,77p,503b,2010s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (19 pages).
+Output written on main.pdf (22 pages).

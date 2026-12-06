@@ -1,0 +1,42 @@
+\section{Datos sintéticos: el primer experimento de aprendizaje}
+Con el ejemplo exacto verificado, el paso siguiente es un experimento
+donde la respuesta no se conoce de antemano: generar datos de una
+recta verdadera $y = 2x + 1$ contaminados con ruido
+$\varepsilon \sim \mathcal{N}(0, 0.5^2)$, $x \sim U(0,10)$, $n = 1000$,
+y recuperar $(w,b)$ por descenso.
+
+\subsection{El generador de números aleatorios propio}
+Antes de usar la librería \texttt{rand}, se implementa uno a mano:
+un generador congruencial lineal $s_{n+1} = (a s_n + c) \bmod 2^{32}$
+con las constantes de \emph{Numerical Recipes}, y gaussianas por
+Box--Muller: dados $u_1, u_2 \sim U(0,1)$,
+$z = \sqrt{-2\ln u_1}\cos(2\pi u_2) \sim \mathcal{N}(0,1)$.
+
+Su calidad se verifica estadísticamente: con 100\,000 muestras, la
+media y varianza muestrales deben acercarse a 0 y 1. El binario
+\texttt{con\_rand.rs} repite la verificación con la librería y el
+mismo experimento de regresión: ambas estimaciones, $(2.0038, 0.9564)$
+con el LCG y $(2.0021, 0.9663)$ con \texttt{rand}, caen dentro de la
+tolerancia estadística.
+
+\subsection{La divergencia y el límite de la tasa}
+La primera ejecución con $\alpha = 0.05$ \textbf{divergió}: $w$
+explosiona a $\infty$ y luego \texttt{NaN}. La teoría de la sección
+1.11.3 lo explica: la estabilidad exige
+$\alpha < n/\lambda_{\max}(X^\top X)$, y con $x \in [0,10]$ resulta
+$\lambda_{\max} \approx \sum_i x_i^2 \approx 33300$, límite
+$\alpha \lesssim 0.03$. Con $\alpha = 0.01$ converge en 2000 pasos a
+$(2.0038, 0.9564)$. La elección de $\alpha$ depende de la escala de
+los datos: normalizar las entradas (próximos hitos) estabiliza esta
+dependencia.
+
+\subsection{El piso del costo}
+El MSE se estaciona en $J \approx 0.2717 \approx \sigma^2 = 0.25$:
+ningún modelo lineal puede reducir el error por debajo de la varianza
+del ruido. El aprendizaje consiste en capturar la señal y aceptar el
+ruido como irreductible --- una distinción que reaparece en todo
+modelado.
+
+\subsection{Código}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/bin/datos\_sinteticos.rs}}]{../../m2-regresion/src/bin/datos_sinteticos.rs}
+\lstinputlisting[language=Rust, caption={\texttt{m2-regresion/src/lib.rs} (LCG)}]{../../m2-regresion/src/lib.rs}
