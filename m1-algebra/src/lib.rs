@@ -123,3 +123,23 @@ impl Matrix {
     }
 }
 
+
+impl Matrix {
+    /// Transpuesta: (A^T)_ij = A_ji. Intercambia filas y columnas.
+    pub fn transpose(&self) -> Matrix {
+        let mut data = vec![0.0; self.rows * self.cols];
+        for i in 0..self.rows {
+            for j in 0..self.cols {
+                data[j * self.rows + i] = self.get(i, j);
+            }
+        }
+        Matrix::new(self.cols, self.rows, data)
+    }
+}
+
+impl Vector {
+    /// Acceso de solo lectura al componente i.
+    pub fn get(&self, i: usize) -> f64 {
+        self.0[i]
+    }
+}
