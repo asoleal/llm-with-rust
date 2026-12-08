@@ -8,8 +8,8 @@ y recuperar $(w,b)$ por descenso.
 \subsection{El generador de números aleatorios propio}
 Antes de usar la librería \texttt{rand}, se implementa uno a mano:
 un generador congruencial lineal $s_{n+1} = (a s_n + c) \bmod 2^{32}$
-con las constantes de \emph{Numerical Recipes}, y gaussianas por
-Box--Muller: dados $u_1, u_2 \sim U(0,1)$,
+con las constantes de \emph{Numerical Recipes} \cite{numericalrecipes}, y gaussianas por
+Box--Muller \cite{boxmuller1958}: dados $u_1, u_2 \sim U(0,1)$,
 $z = \sqrt{-2\ln u_1}\cos(2\pi u_2) \sim \mathcal{N}(0,1)$.
 
 Su calidad se verifica estadísticamente: con 100\,000 muestras, la

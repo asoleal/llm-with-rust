@@ -44,7 +44,7 @@ domina la tasa--- reaparecerá en redes neuronales y motivará los
 métodos adaptativos (momentum, Adam) de capítulos posteriores.
 
 \subsection{La misma iteración en TensorFlow}
-El ejemplo completo se repite en TensorFlow (código en el
+El ejemplo completo se repite en TensorFlow \cite{tensorflow2016} (código en el
 listado~\ref{anexo:tf-descenso}): mismos datos, mismo $\alpha = 0.1$,
 mismos 300 pasos. Los resultados coinciden con Rust \emph{dígito por
 dígito}: $w = 0.500111$, $b = 0.666414$. La única diferencia entre los
@@ -88,7 +88,7 @@ mover los datos al acelerador cuesta más que calcularlos.
 cómputo sí domina.} Con lotes de cientos de miles de datos y modelos de
 millones de parámetros, el costo fijo se amortiza y el hardware
 paralelo (y la GPU, si está disponible) rinde; por eso el ecosistema de
-IA vive ahí. El experimento con Candle (listado~\ref{anexo:candle}) cierra el
+IA vive ahí. El experimento con Candle \cite{candle} (listado~\ref{anexo:candle}) cierra el
 círculo: reproduce $w = 2.0038$, $b = 0.9564$ \emph{exactamente},
 porque el dataset (LCG, semilla 12345) y la matemática son los
 mismos --- el autodiff calcula precisamente el gradiente que derivamos

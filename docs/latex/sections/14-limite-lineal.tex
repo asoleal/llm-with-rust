@@ -1,0 +1,82 @@
+\section{El límite de lo lineal}\label{sec:limite-lineal}
+
+\subsection{Lo que ya sabemos hacer}
+En el capítulo 1 se construyó un modelo lineal $\hat{y} = wx + b$ y se
+aprendieron sus pesos por descenso por gradiente. Todo el aparato
+funciona: costo, gradiente, convergencia. Queda una pregunta
+incómoda: ¿qué puede expresar un modelo lineal? Una recta (un
+hiperplano, en varias dimensiones). Nada más. La composición de
+transformaciones lineales sigue siendo lineal: si
+$\hat{y} = W_2(W_1 x) = (W_2 W_1)x$, el producto $W_2 W_1$ es una sola
+matriz. Por profunda que se haga una red \emph{sin funciones no
+lineales entre capas}, colapsa a una única transformación lineal: toda
+la profundidad es ilusoria.
+
+\subsection{XOR: el test que lo lineal no pasa}
+El problema XOR (o-exclusivo) es el ejemplo mínimo donde esto se ve.
+Cuatro datos, dos entradas binarias:
+\begin{center}
+\begin{tabular}{cc|c}
+\toprule
+$x_1$ & $x_2$ & $y$ \\
+\midrule
+0 & 0 & 0 \\
+0 & 1 & 1 \\
+1 & 0 & 1 \\
+1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La figura~\ref{fig:xor} muestra la geometría: los puntos con $y = 1$,
+$(0,1)$ y $(1,0)$, quedan en los extremos de una diagonal, y los de
+$y = 0$, $(0,0)$ y $(1,1)$, en la otra. Ninguna recta separa las dos
+clases: cualquier candidata deja al menos un punto mal clasificado.
+Comprobación algebraica: el perceptrón lineal calcula
+$\hat{y} = \mathbf{1}[w_1 x_1 + w_2 x_2 + b > 0]$, y clasificar los
+cuatro puntos exigiría simultáneamente
+\begin{equation}
+b < 0, \qquad w_2 + b > 0, \qquad w_1 + b > 0, \qquad w_1 + w_2 + b < 0.
+\end{equation}
+Sumando las dos condiciones del medio, $w_1 + w_2 + 2b > 0$; pero la
+primera y la última piden $w_1 + w_2 + b < b < 0$. Contradicción: el
+sistema no tiene solución. No es que el descenso converja mal; es que
+la solución no existe. Minsky y Papert \cite{minsky1969} demostraron esto formalmente
+en 1969, y el resultado congeló la investigación en redes neuronales
+durante más de una década.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\textwidth]{figs/fig_xor.pdf}
+\caption{La geometría de XOR. Puntos: clase 1 en $(0,1)$ y $(1,0)$;
+clase 0 en $(0,0)$ y $(1,1)$. Líneas punteadas: dos clasificadores
+lineales candidatos; cada uno falla en al menos un punto. No existe
+recta que separe las clases.}
+\label{fig:xor}
+\end{figure}
+
+\subsection{La salida: doblar el espacio antes de cortar}
+La solución es el truco central de las redes neuronales: aplicar una
+transformación no lineal \emph{antes} de la frontera de decisión.
+Considérese una capa de dos neuronas con umbral:
+\begin{equation}
+h_1 = \mathbf{1}\big[x_1 + x_2 - \tfrac{1}{2} > 0\big]
+\quad\text{(``al menos un uno''),} \qquad
+h_2 = \mathbf{1}\big[x_1 + x_2 - \tfrac{3}{2} > 0\big]
+\quad\text{(``ambos son uno'').}
+\end{equation}
+Los cuatro puntos se mapean a
+$(h_1, h_2)$: $(0,0)\mapsto(0,0)$, $(0,1)\mapsto(1,0)$,
+$(1,0)\mapsto(1,0)$, $(1,1)\mapsto(1,1)$. En el espacio de las $h$,
+los unos quedan colineales a la izquierda y el $(1,1)$ solo a la
+derecha: ahora la recta $h_1 - h_2 > \tfrac{1}{2}$ separa
+perfectamente. La primera capa transformó el espacio hasta volver el
+problema linealmente separable; la segunda hace el corte trivial.
+
+Una neurona no puede; dos capas con una no linealidad en medio, sí.
+Ese es el contenido del teorema de aproximación universal \cite{cybenko1989}, que se
+formalizará más adelante: una capa oculta con suficientes neuronas
+puede aproximar cualquier función continua. El resto del capítulo
+construye exactamente esto: funciones de activación no lineales, la
+red multicapa como composición de productos matriciales, y el
+algoritmo que la entrena (backpropagation), con XOR como verificación.

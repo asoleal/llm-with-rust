@@ -1,0 +1,157 @@
+\section{La neurona artificial}\label{sec:neurona}
+
+\subsection{Origen: una simplificación de la neurona biológica}
+La neurona artificial nace como modelo matemático simplificado de la
+neurona biológica. McCulloch y Pitts \cite{mcculloch1943} propusieron
+en 1943 un dispositivo binario que suma señales de entrada y se
+activa si la suma supera un umbral; Rosenblatt \cite{rosenblatt1958}
+lo dotó de pesos ajustables y lo llamó \emph{perceptrón}. La analogía
+biológica es solo inspiración: las entradas juegan el papel de las
+dendritas, los pesos el de la fuerza sináptica, y la activación el del
+disparo neuronal. Lo que importa es el modelo matemático, que se
+define a continuación.
+
+\subsection{Anatomía de la neurona: componente por componente}
+La figura~\ref{fig:neurona} muestra el diagrama estándar. Cada
+componente tiene un papel preciso:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[circle, draw, minimum size=7mm, inner sep=1pt] (x1) at (0,1.8) {$x_1$};
+  \node[circle, draw, minimum size=7mm, inner sep=1pt] (x2) at (0,0.6) {$x_2$};
+  \node at (0,-0.4) {$\vdots$};
+  \node[circle, draw, minimum size=7mm, inner sep=1pt] (xn) at (0,-1.5) {$x_n$};
+  \node[circle, draw, thick, minimum size=11mm, inner sep=1pt] (S) at (3.1,0.15) {$\sum$};
+  \node[circle, draw, minimum size=7mm, inner sep=1pt] (b) at (1.5,-2.1) {$b$};
+  \node[draw, thick, rounded corners=3pt, minimum height=10mm, minimum width=10mm] (sig) at (5.6,0.15) {$\sigma$};
+  \node[circle, draw, minimum size=7mm, inner sep=1pt] (a) at (7.8,0.15) {$a$};
+  \draw[->, thick] (x1) -- node[above, sloped, pos=0.45] {$w_1$} (S);
+  \draw[->, thick] (x2) -- node[above, sloped, pos=0.45] {$w_2$} (S);
+  \draw[->, thick] (xn) -- node[below, sloped, pos=0.45] {$w_n$} (S);
+  \draw[->, thick] (b) -- node[below, sloped, pos=0.55] {} (S.240);
+  \draw[->, thick] (S) -- node[above] {$z$} (sig);
+  \draw[->, thick] (sig) -- node[above] {} (a);
+  \node[align=center, font=\footnotesize] at (3.1,-0.85) {suma\\ponderada};
+  \node[font=\footnotesize] at (5.6,-0.85) {activación};
+\end{tikzpicture}
+\caption{La neurona artificial. Las entradas $x_i$ se ponderan con
+$w_i$ y se suman junto al sesgo $b$; la activación $\sigma$ introduce
+la no linealidad. Todos los datos del problema llegan por las
+entradas; todo lo que el aprendizaje ajusta son los $w_i$ y $b$.}
+\label{fig:neurona}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Entradas} $x_1, \ldots, x_n$: el vector de datos
+$x \in \mathbb{R}^n$. Es la parte del sistema que \emph{no} se
+aprende: son las mediciones (o las salidas de la capa anterior).
+\item \textbf{Pesos} $w_1, \ldots, w_n$: un vector $w \in
+\mathbb{R}^n$ con el mismo tamaño que la entrada. Cada $w_i$ mide
+cuánto contribuye la entrada $i$ a la decisión: $w_i$ grande e
+positivo empuja la salida hacia activación; negativo, hacia silencio;
+cercano a cero, ignora esa entrada. \emph{Los pesos son los
+parámetros que el descenso por gradiente aprenderá.}
+\item \textbf{Sesgo} $b$: un desplazamiento añadido a la suma. Geométricamente, fija el umbral: la neurona se activa cuando
+$w^\top x > -b$. Sin sesgo, toda frontera de decisión pasaría por el
+origen.
+\item \textbf{Suma ponderada} $z = \sum_i w_i x_i + b = w^\top x + b$:
+un único producto escalar más una suma. Con matriz de datos, es el
+matvec del hito m1. Nótese que esto es \emph{exactamente} el modelo
+de regresión lineal del capítulo 1: la neurona hasta aquí no añade
+nada nuevo.
+\item \textbf{Función de activación} $\sigma$: transforma la suma en
+la salida $a = \sigma(z)$. Es el componente que la neurona añade a la
+regresión, y su elección define el comportamiento del modelo. La
+siguiente subsección la estudia.
+\item \textbf{Salida} $a$: el valor que la red entrega (o que recibe
+la siguiente capa).
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_frontera.pdf}
+\caption{La frontera de decisión de una neurona con dos entradas,
+$z = x_1 + 2x_2 - 3$. \emph{Izquierda:} la recta $z = 0$ divide el
+plano en la región donde la neurona se activa ($z > 0$) y donde
+permanece en silencio ($z < 0$); el vector de pesos $w$ es
+\emph{perpendicular} a la frontera y apunta hacia la región de
+activación: los pesos fijan la \emph{orientación}. El sesgo $b = -3$
+fija el \emph{desplazamiento}: cuán lejos del origen queda la recta.
+\emph{Derecha:} la salida de la sigmoide sobre el mismo plano; la
+frontera nítida se convierte en una transición suave de probabilidad,
+y las curvas de nivel muestran cómo la confianza crece alejándose de
+la frontera.}
+\label{fig:frontera}
+\end{figure}
+
+La figura~\ref{fig:frontera} concreta los roles de la anatomía: el
+sesgo mueve la recta (probar $b = -5$ la desplaza paralelamente), los
+pesos la rotan, y la activación decide qué tan ``nítido'' es el corte
+--- con escalón sería la panel izquierdo tal cual; con sigmoide, una
+probabilidad. La neurona, vista así, es un clasificador lineal con
+estimación de confianza.
+
+En resumen, una neurona es una función con dos fases:
+\begin{equation}
+z = w^\top x + b \qquad\text{(fase lineal)}, \qquad
+a = \sigma(z) \qquad\text{(fase no lineal)}.
+\end{equation}
+La neurona tiene $n + 1$ parámetros ($n$ pesos y un sesgo), y su
+evaluación cuesta $n$ multiplicaciones y $n$ sumas: es álgebra lineal
+de m1, nada más.
+
+\subsection{La función de activación: el componente crítico}
+Sin $\sigma$, apilar neuronas es inútil (sección~\ref{sec:limite-lineal}).
+Con $\sigma$ no lineal, todo cambia. Las candidatas históricas y sus
+propiedades:
+
+\textbf{Escalón} (McCulloch--Pitts, Rosenblatt):
+$\sigma(z) = \mathbf{1}[z > 0]$. Modela el ``disparo'', pero es
+continua a trozos y su derivada es cero casi en todas partes: el
+descenso por gradiente no puede atravesarla (gradiente nulo $\Rightarrow$
+ningún aprendizaje). Por eso se usa solo como frontera de decisión
+final, nunca como activación entrenable interna.
+
+\textbf{Sigmoide}:
+\begin{equation}
+\sigma(z) = \frac{1}{1 + e^{-z}}.
+\end{equation}
+Suave, derivable, con imagen $(0, 1)$ --- se interpreta como
+probabilidad. Comportamiento: $\sigma(0) = \tfrac{1}{2}$;
+$z \to +\infty$ da $1$; $z \to -\infty$ da $0$. Su derivada se calcula
+una vez y se reutiliza siempre (ejercicio de la regla del cociente,
+verificado en la sección 2.5):
+\begin{equation}
+\sigma'(z) = \sigma(z)\,(1 - \sigma(z)).
+\label{eq:sigmoide-derivada}
+\end{equation}
+Esta identidad es un regalo computacional: la derivada se obtiene
+\emph{de la propia salida}, sin recalcular exponenciales.
+
+\textbf{Tangente hiperbólica}: $\tanh(z) = 2\sigma(2z) - 1$, con
+imagen $(-1, 1)$: centrada en cero, converge mejor en la práctica que
+la sigmoide.
+
+\textbf{ReLU} (unidad lineal rectificada): $\sigma(z) = \max(0, z)$.
+La más usada en la actualidad por tres razones: barata de evaluar,
+su derivada es $1$ para $z > 0$ (el gradiente no se atenúa al pasar
+capas), y produce representaciones dispersas. Su costo: no derivable
+en $z = 0$ (se conviene $\sigma'(0) = 0$) y puede ``morir'' si todos
+los pesos la llevan a $z < 0$ permanentemente.
+
+\textbf{Por qué la derivabilidad manda}. Todo el aprendizaje por
+descenso consiste en propagar derivadas desde el costo hasta cada
+peso (capítulo 1). Una activación sin derivada usable corta esa
+cadena. La sigmoide y ReLU son los compromisos históricos ganadores:
+no lineales, pero con derivadas baratas.
+
+\subsection{La neurona como generalización de la regresión}
+Con $\sigma$ = identidad, la neurona reproduce el capítulo 1:
+$\hat{y} = w^\top x + b$, costo MSE, gradiente ya derivado. Con
+$\sigma$ = sigmoide y costo de entropía cruzada, se obtiene la
+\emph{regresión logística}, clasificador lineal entrenable con el
+mismo descenso. Todo lo que sigue en este capítulo son neuronas
+apiladas y la regla para entrenarlas: la diferencia entre un modelo
+de un millón de parámetros y la regresión lineal es de escala y
+composición, no de principios.
