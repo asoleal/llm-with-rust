@@ -1,0 +1,7 @@
+[package]
+name = "m3-neurona"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+m1-algebra = { version = "0.1.0", path = "../m1-algebra" }

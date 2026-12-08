@@ -1,0 +1,31 @@
+\section{La neurona en Rust}\label{sec:m3-neurona}
+
+La implementación del hito m3 (código en los
+listados~\ref{anexo:m3-lib} y~\ref{anexo:m3-main}) tiene tres líneas
+de cálculo real: la suma ponderada reutiliza el \texttt{dot} de m1, la
+activación es $\sigma$ y su derivada se obtiene \emph{de la salida},
+sin recalcular exponenciales --- es la identidad de la
+sección~\ref{sec:sigmoide-derivada} convertida en código.
+
+\subsection{Verificación con valores exactos}
+Los asserts del programa reproducen valores calculados a mano, no
+aproximaciones:
+\begin{enumerate}
+\item $\sigma(0) = \tfrac12$: con los pesos de la figura de la
+frontera (figura~\ref{fig:frontera}), $w = (1, 2)$, $b = -3$, la
+entrada $x = (1, 1)$ da $z = 1 + 2 - 3 = 0$ exactamente, y
+$a = \tfrac12$. El punto $(3, 0)$ también está sobre la frontera
+($z = 3 - 3 = 0$) y da el mismo valor.
+\item $\sigma'(0) = \tfrac14$: desde la salida, $a\,(1 - a) =
+\tfrac12 \cdot \tfrac12$.
+\item Simetría $\sigma(-z) = 1 - \sigma(z)$: identidad exacta en
+$\mathbb{R}$ (multiplicar numerador y denominador por $e^{-z}$); en
+flotantes el error lo acota el redondeo de \texttt{exp}
+($\sim 10^{-16}$ por operación), así que la tolerancia $10^{-14}$ es
+una cota rigurosa, no un ensayo.
+\item Chequeos de forma: la sigmoide es estrictamente creciente (por
+muestreo) y está acotada en $(0, 1)$, acercándose a las cotas lejos
+del origen.
+\end{enumerate}
+El programa imprime \texttt{verificaciones OK} solo si todos los
+asserts pasan: si la matemática se rompe, el código lo dice.
