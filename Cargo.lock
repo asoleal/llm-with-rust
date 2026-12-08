@@ -699,6 +699,8 @@ dependencies = [
 name = "m3-neurona"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "candle-core",
  "m1-algebra",
 ]
 

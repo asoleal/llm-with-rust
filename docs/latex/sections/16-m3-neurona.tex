@@ -29,3 +29,41 @@ del origen.
 \end{enumerate}
 El programa imprime \texttt{verificaciones OK} solo si todos los
 asserts pasan: si la matemática se rompe, el código lo dice.
+
+\subsection{Comparación con los frameworks profesionales}
+La misma neurona se evalúa en Candle (Rust,
+listado~\ref{anexo:m3-candle}) y en TensorFlow (Python,
+listado~\ref{anexo:m3-tf}), en modo grafo y en modo eager. Todos
+reproducen los valores exactos de la frontera ($a = \tfrac12$ en
+$z = 0$): una sola matemática, cuatro implementaciones. Los tiempos,
+con 10\,000 evaluaciones forward en la misma CPU (Rust en modo
+release, listado~\ref{anexo:m3-bench}):
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Implementación & Tiempo & Por eval \\
+\midrule
+Rust a mano & 0.114 ms & 11.4 ns \\
+TensorFlow (grafo, lote) & 0.506 ms & 50.6 ns \\
+Candle & 7.23 ms & 723 ns \\
+TensorFlow (eager) & 594 ms & 59.4 $\mu$s \\
+\bottomrule
+\end{tabular}
+\caption{La misma neurona en cuatro implementaciones (10\,000 evals
+forward, misma CPU).}
+\label{tab:m3-comparacion}
+\end{table}
+
+Tres lecturas de la tabla~\ref{tab:m3-comparacion}. Primera: el
+código hecho a mano gana --- 11 ns por evaluación, sin intérprete ni
+grafo de por medio. Segunda: TensorFlow en modo grafo queda a solo
+4.5 veces, porque una única llamada vectorizada sobre el lote
+amortiza todo el framework: el costo fijo se paga una vez. Tercera:
+Candle reconstruye el grafo por evaluación (63 veces más lento) y
+TensorFlow eager paga el despacho completo por llamada (5\,200 veces):
+es la lección de m2 en su forma extrema --- en un problema de tres
+operaciones, el overhead de los frameworks lo eclipsa todo. Ese costo
+fijo se amortiza cuando el cómputo domina; la red multicapa del
+siguiente hito mostrará el punto donde la balanza se invierte.
