@@ -1,0 +1,69 @@
+\section{La derivada de la sigmoide}\label{sec:sigmoide-derivada}
+
+En la sección~\ref{sec:neurona} anunciamos la identidad
+$\sigma'(z) = \sigma(z)\,(1 - \sigma(z))$ como un regalo
+computacional. Aquí la derivamos y fijamos las propiedades que el
+capítulo usará una y otra vez.
+
+\subsection{Cálculo: regla del cociente}
+Escribimos $\sigma = f/g$ con $f(z) = 1$ y $g(z) = 1 + e^{-z}$, cuyas
+derivadas son $f'(z) = 0$ y $g'(z) = -e^{-z}$. Entonces
+\begin{equation}
+\sigma'(z) = \frac{f'g - fg'}{g^2}
+= \frac{0 - \big(-e^{-z}\big)}{\big(1 + e^{-z}\big)^2}
+= \frac{e^{-z}}{\big(1 + e^{-z}\big)^2}.
+\label{eq:sigmoide-cociente}
+\end{equation}
+
+\subsection{Reescritura en términos de $\sigma$}
+El resultado anterior no parece simplificarse, hasta que se nota que
+\begin{equation}
+1 - \sigma(z) = 1 - \frac{1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}}.
+\end{equation}
+Separando el denominador de \eqref{eq:sigmoide-cociente} en dos
+factores se recupera la identidad anunciada
+(ecuación~\eqref{eq:sigmoide-derivada}):
+\begin{equation}
+\sigma'(z) = \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}}
+= \sigma(z)\,\big(1 - \sigma(z)\big).
+\end{equation}
+La derivada de la sigmoide no requiere recalcular exponenciales: se
+obtiene de la salida ya computada, con una resta y una
+multiplicación.
+
+\subsection{Propiedades}
+\begin{enumerate}
+\item $\sigma'(0) = \tfrac{1}{4}$: como $\sigma(0) = \tfrac12$, la
+identidad da $\sigma'(0) = \tfrac12 \cdot \tfrac12$. Este valor
+exacto será un assert de verificación en el código de m3.
+\item \textbf{Positividad}: $\sigma'(z) = \sigma(z)\,(1 - \sigma(z))
+> 0$ porque $\sigma(z) \in (0, 1)$. La sigmoide es estrictamente
+creciente.
+\item \textbf{Máximo acotado}: el máximo de la derivada es
+$\tfrac14$, alcanzado en $z = 0$. El producto de dos factores
+positivos que suman $1$ se maximiza cuando ambos valen $\tfrac12$,
+y eso ocurre justo en $z = 0$.
+\item \textbf{Desvanecimiento}: si $|z|$ crece, $\sigma(z)$ tiende a
+$0$ o a $1$ y por tanto $\sigma'(z) \to 0$. Lejos del origen la
+sigmoide es casi plana y casi no transmite gradiente. En redes
+profundas, productos de derivadas pequeñas se hacen
+exponencialmente pequeños capa a capa y el aprendizaje se congela.
+Esta es la razón histórica por la que ReLU desplazó a la sigmoide
+como activación de las capas ocultas; la sigmoide sobrevive en la
+última capa, donde su imagen $(0, 1)$ se lee como probabilidad.
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{figs/fig_sigmoide.pdf}
+\caption{La sigmoide y su derivada. $\sigma$ (azul) pasa de 0 a 1
+con una transición suave centrada en $z = 0$; $\sigma'$ (verde) es
+una campana simétrica con máximo $\tfrac14$ en $z = 0$ y colas que
+mueren rápidamente: fuera de $|z| \lesssim 5$ el gradiente ya es
+insignificante. Esa muerte de las colas es el desvanecimiento del
+gradiente.}
+\label{fig:sigmoide}
+\end{figure}
+
+Con la derivada en la mano, el siguiente paso es apilar neuronas en
+capas y derivar la regla de entrenamiento completa: backpropagation.
