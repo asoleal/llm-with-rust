@@ -106,10 +106,18 @@ Sin $\sigma$, apilar neuronas es inútil (sección~\ref{sec:limite-lineal}).
 Con $\sigma$ no lineal, todo cambia. Las candidatas históricas y sus
 propiedades:
 
-\textbf{Escalón} (McCulloch--Pitts, Rosenblatt):
-$\sigma(z) = \mathbf{1}[z > 0]$. Modela el ``disparo'', pero es
-continua a trozos y su derivada es cero casi en todas partes: el
-descenso por gradiente no puede atravesarla (gradiente nulo $\Rightarrow$
+\textbf{Escalón} (McCulloch--Pitts, Rosenblatt): la función de
+Heaviside,
+\begin{equation}
+H(z) = \mathbf{1}[z > 0] =
+\begin{cases} 1 & z > 0, \\ 0 & z \le 0, \end{cases}
+\end{equation}
+donde $\mathbf{1}[\cdot]$ es la \emph{función indicadora}: vale $1$
+si la condición es verdadera y $0$ en caso contrario (se usará esta
+notación en todo el libro). $H$ modela el ``disparo'', pero es
+constante a trozos, con un salto en $z = 0$: su derivada es cero
+casi en todas partes y no existe en el salto, así que el descenso
+por gradiente no puede atravesarla (gradiente nulo $\Rightarrow$
 ningún aprendizaje). Por eso se usa solo como frontera de decisión
 final, nunca como activación entrenable interna.
 

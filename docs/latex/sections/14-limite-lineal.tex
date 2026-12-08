@@ -56,22 +56,77 @@ recta que separe las clases.}
 \end{figure}
 
 \subsection{La salida: doblar el espacio antes de cortar}
-La solución es el truco central de las redes neuronales: aplicar una
-transformación no lineal \emph{antes} de la frontera de decisión.
-Considérese una capa de dos neuronas con umbral:
+La estrategia tiene dos fases. En la primera se aplica a los datos
+una transformación
 \begin{equation}
-h_1 = \mathbf{1}\big[x_1 + x_2 - \tfrac{1}{2} > 0\big]
+\varphi(x) = H\big(Wx + b\big),
+\end{equation}
+un mapa afin (matriz de pesos $W$ y vector de sesgos $b$, el álgebra
+de m1) seguido de la no linealidad $H$ de Heaviside
+(sección~\ref{sec:neurona}) aplicada componente a componente. El
+resultado $\varphi(x)$ es una nueva representación de cada punto; el
+espacio donde viven los $\varphi(x)$ se llama \emph{espacio de
+características}. Dos rasgos la hacen funcionar: es no lineal (una
+transformación lineal solo reparametrizaría el plano --- rotar,
+estirar, trasladar --- y la imposibilidad de XOR seguiría intacta) y
+no necesita ser inyectiva: puede colapsar puntos distintos en uno
+solo, que es justo lo que haremos con los dos unos. En la segunda
+fase, el clasificador lineal ya no se aplica a $x$ sino a
+$\varphi(x)$: cortar en el espacio de características.
+
+Considérese una capa de dos neuronas con umbral, que comparten los
+pesos $(1, 1)$ y difieren solo en el sesgo:
+\begin{equation}
+h_1 = H\big(x_1 + x_2 - \tfrac{1}{2}\big)
 \quad\text{(``al menos un uno''),} \qquad
-h_2 = \mathbf{1}\big[x_1 + x_2 - \tfrac{3}{2} > 0\big]
+h_2 = H\big(x_1 + x_2 - \tfrac{3}{2}\big)
 \quad\text{(``ambos son uno'').}
 \end{equation}
-Los cuatro puntos se mapean a
-$(h_1, h_2)$: $(0,0)\mapsto(0,0)$, $(0,1)\mapsto(1,0)$,
-$(1,0)\mapsto(1,0)$, $(1,1)\mapsto(1,1)$. En el espacio de las $h$,
-los unos quedan colineales a la izquierda y el $(1,1)$ solo a la
-derecha: ahora la recta $h_1 - h_2 > \tfrac{1}{2}$ separa
-perfectamente. La primera capa transformó el espacio hasta volver el
-problema linealmente separable; la segunda hace el corte trivial.
+
+Cálculo de ejemplo, el punto $(0, 1)$: la suma ponderada es
+$x_1 + x_2 = 1$. Para la primera neurona, $1 - \tfrac{1}{2} =
+\tfrac{1}{2} > 0$, así que dispara: $h_1 = 1$; para la segunda,
+$1 - \tfrac{3}{2} = -\tfrac{1}{2} \le 0$, así que permanece en
+silencio: $h_2 = 0$. El punto $(0, 1)$ aterriza en $(h_1, h_2) =
+(1, 0)$. Repitiendo el mismo cálculo para los cuatro datos:
+\begin{center}
+\begin{tabular}{cc|cc|c}
+\toprule
+$x_1$ & $x_2$ & $h_1$ & $h_2$ & $y$ \\
+\midrule
+0 & 0 & 0 & 0 & 0 \\
+0 & 1 & 1 & 0 & 1 \\
+1 & 0 & 1 & 0 & 1 \\
+1 & 1 & 1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\textwidth]{figs/fig_xor_transform.pdf}
+\caption{El espacio de características $(h_1, h_2)$. Los dos puntos de
+clase 1 colapsan en $(1, 0)$; los de clase 0 quedan en $(0, 0)$ y
+$(1, 1)$. La recta $h_1 - h_2 = \tfrac{1}{2}$ --- la tercera neurona
+--- separa las clases: lo imposible en el espacio original es trivial
+tras la transformación.}
+\label{fig:xor-transform}
+\end{figure}
+
+La tabla y la figura~\ref{fig:xor-transform} revelan lo que hizo la
+capa: los dos puntos de clase $1$
+\emph{colapsan} en el mismo punto $(1, 0)$, mientras los de clase $0$
+quedan en $(0, 0)$ y $(1, 1)$. En el espacio de características las
+clases sí son separables: la recta $h_1 - h_2 > \tfrac{1}{2}$ deja a
+$(1, 0)$ de un lado y a $(0, 0)$, $(1, 1)$ del otro. Y esa recta es,
+a su vez, una tercera neurona --- pesos $(1, -1)$, sesgo
+$-\tfrac{1}{2}$:
+\begin{equation}
+\hat{y} = \mathbf{1}\big[h_1 - h_2 - \tfrac{1}{2} > 0\big].
+\end{equation}
+Acabamos de construir a mano una red 2--2--1 que resuelve XOR: dos
+neuronas que transforman el espacio y una que hace el corte. Más
+adelante la entrenaremos para que descubra estos pesos sola.
 
 Una neurona no puede; dos capas con una no linealidad en medio, sí.
 Ese es el contenido del teorema de aproximación universal \cite{cybenko1989}, que se
