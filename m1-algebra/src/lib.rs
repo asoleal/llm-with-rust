@@ -10,7 +10,7 @@
 /// Envolvemos Vec<f64> en un struct propio para darle
 /// significado matemático: "esto ES un vector", no solo una lista.
 /// Debug: imprimible. PartialEq: comparable con == (para los tests).
-#[derive(Debug, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Vector(Vec<f64>);
 
 impl Vector {
@@ -84,6 +84,16 @@ impl Matrix {
     /// Ej: en una matriz de 3 columnas, el elemento (1, 2) está en 1*3+2 = 5.
     pub fn get(&self, i: usize, j: usize) -> f64 {
         self.data[i * self.cols + j]
+    }
+
+    /// Número de filas (m).
+    pub fn rows(&self) -> usize {
+        self.rows
+    }
+
+    /// Número de columnas (n).
+    pub fn cols(&self) -> usize {
+        self.cols
     }
 
     /// MULTIPLICACIÓN MATRIZ-VECTOR: (Ax)_i = sum_j A_ij * x_j

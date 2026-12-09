@@ -1,0 +1,66 @@
+\section{Softmax y entropía cruzada}\label{sec:softmax-ce}
+
+\subsection{De una salida a $K$ probabilidades}
+En el capítulo 2 la red entregaba un solo número: la probabilidad de
+una clase frente a la otra. Para $K$ clases necesitamos $K$ salidas
+que sean una distribución de probabilidad: positivas y que sumen 1.
+La \emph{softmax} lo logra exponenciando (positivo) y normalizando
+(suman 1):
+\begin{equation}
+p_i = \frac{e^{z_i}}{S}, \qquad S = \sum_{j=1}^{K} e^{z_j},
+\qquad p_i \in (0,1), \quad \sum_i p_i = 1.
+\end{equation}
+
+La sigmoide es el caso $K = 2$ con una sola salida: tomando
+$z = (z_1, 0)$,
+\begin{equation}
+\operatorname{softmax}(z)_1 = \frac{e^{z_1}}{e^{z_1} + e^{0}}
+= \frac{1}{1 + e^{-z_1}} = \sigma(z_1).
+\end{equation}
+La red 2--2--2 de este capítulo generaliza a la 2--2--1: la segunda
+salida ya no es independiente, es $1 - p_1$.
+
+\subsection{El costo: entropía cruzada}
+Con la etiqueta en formato one-hot, $y \in \{0,1\}^K$ con
+$\sum_i y_i = 1$, la entropía cruzada es
+\begin{equation}
+L = -\sum_{i=1}^{K} y_i \ln p_i.
+\end{equation}
+Si la clase correcta es $c$, la suma colapsa a $L = -\ln p_c$: el
+costo es menos el logaritmo de la probabilidad que el modelo asignó a
+la clase correcta. Si $p_c \to 1$, $L \to 0$; si $p_c \to 0$,
+$L \to \infty$: el costo castiga sin piedad la confianza mal puesta.
+Minimizar $L$ sobre el dataset es maximizar la verosimilitud: la
+probabilidad que el modelo asigna a los datos observados.
+
+\subsection{La derivada: la pareja perfecta}
+El gradiente respecto a las preactivaciones $z$ de la última capa se
+calcula una vez y se usa siempre. Sustituyendo $\ln p_i = z_i - \ln
+S$:
+\begin{equation}
+L = -\sum_i y_i (z_i - \ln S) = -\sum_i y_i z_i + \ln S
+\underbrace{\sum_i y_i}_{=\,1} = -\sum_i y_i z_i + \ln S.
+\end{equation}
+Derivando respecto a $z_k$, el segundo término da
+$\tfrac{1}{S}e^{z_k} = p_k$:
+\begin{equation}
+\boxed{\;\delta^L_k = \frac{\partial L}{\partial z_k} = p_k - y_k\;}
+\label{eq:delta-softmax}
+\end{equation}
+El error de la última capa es literalmente \emph{predicción menos
+etiqueta}, sin factores de activación. Compárese con
+\eqref{eq:delta-salida}, donde el factor $a^2(1-a^2)$ puede
+estancarse en las colas de la sigmoide; la pareja softmax + entropía
+cruzada no tiene ese problema. Desde aquí, backpropagation es
+exactamente la de la sección~\ref{sec:mlp-backprop}: las $\delta$ de
+las capas ocultas siguen la recursión \eqref{eq:backprop-delta}.
+
+\subsection{Estabilidad numérica}
+$e^{z_i}$ desborda el flotante para $z_i \gtrsim 710$. La solución
+estándar es restar el máximo antes de exponenciar:
+\begin{equation}
+p_i = \frac{e^{z_i - M}}{\sum_j e^{z_j - M}}, \qquad M = \max_j z_j,
+\end{equation}
+matemáticamente idéntica (el factor $e^{-M}$ cancela entre numerador
+y denominador) pero con todos los exponentes en $(-\infty, 0]$: sin
+desbordes. Así está implementada en m5.

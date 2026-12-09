@@ -1,0 +1,74 @@
+\section{El MLP general en Rust (hito m5)}\label{sec:m5}
+
+\subsection{La estructura}
+El hito m5 generaliza la red 2--2--1 a capas de tamaño arbitrario
+(código en los listados~\ref{anexo:m5-lib} y~\ref{anexo:m5-main}):
+los pesos son \texttt{Vec<Matrix>} y los sesgos \texttt{Vec<Vector>};
+las capas ocultas usan sigmoide y la última softmax estable. El
+backward implementa la recursión general: salida con
+\eqref{eq:delta-softmax} y ocultas con \eqref{eq:backprop-delta}.
+
+\subsection{Verificación con fracciones exactas}
+El ejemplo numérico es una red 2--2--2 con
+$W^1 = W^2 = \big(\begin{smallmatrix} 1 & -1 \\ -1 & 1
+\end{smallmatrix}\big)$, sesgos cero, entrada $x = (1, 1)$ y etiqueta
+$y = (1, 0)$. Todos los números son exactos:
+
+\textbf{Forward.}
+\begin{equation}
+z^1 = (0, 0) \;\Rightarrow\; a^1 = \big(\tfrac12, \tfrac12\big),
+\qquad
+z^2 = (0, 0) \;\Rightarrow\; p = \big(\tfrac12, \tfrac12\big),
+\qquad
+L = -\ln \tfrac12 = \ln 2.
+\end{equation}
+
+\textbf{Backward.} Con \eqref{eq:delta-softmax}:
+$\delta^2 = \big(-\tfrac12, \tfrac12\big)$, y
+\begin{equation}
+\frac{\partial L}{\partial W^2} = \delta^2 (a^1)^\top
+= \begin{pmatrix} -\tfrac14 & -\tfrac14 \\[2pt] \tfrac14 & \tfrac14
+\end{pmatrix},
+\qquad
+\delta^1 = \big(W^2\big)^\top \delta^2 \odot a^1(1 - a^1)
+= \begin{pmatrix} -1 \\ 1 \end{pmatrix} \odot
+\begin{pmatrix} \tfrac14 \\[2pt] \tfrac14 \end{pmatrix}
+= \begin{pmatrix} -\tfrac14 \\[2pt] \tfrac14 \end{pmatrix},
+\qquad
+\frac{\partial L}{\partial W^1}
+= \begin{pmatrix} -\tfrac14 & -\tfrac14 \\[2pt] \tfrac14 & \tfrac14
+\end{pmatrix}.
+\end{equation}
+
+\textbf{Actualización} con $\alpha = 1$:
+\begin{equation}
+W^1 = W^2 \gets \begin{pmatrix} \tfrac54 & -\tfrac34 \\[2pt]
+-\tfrac54 & \tfrac34 \end{pmatrix},
+\qquad
+b^1 \gets \big(\tfrac14, -\tfrac14\big),
+\qquad
+b^2 \gets \big(\tfrac12, -\tfrac12\big).
+\end{equation}
+El programa reproduce cada uno de estos valores con igualdad exacta
+(todos diádicos o $\ln 2$ calculado por el mismo camino). La
+comprobación de descenso: tras el paso, $z^2 \approx (1.1084,
+-1.1084)$, $p_1 \approx 0.9017$ y $L \approx 0.1034 < \ln 2$: el
+costo cayó a la séptima parte en un solo paso.
+
+\subsection{Clasificador de dos nubes}
+El programa \texttt{clasificador} (listado~\ref{anexo:m5-clasif})
+genera dos nubes gaussianas con el LCG de m2 (semilla 12345): clase 0
+alrededor de $(0, 0)$ y clase 1 alrededor de $(1.5, 1.5)$, 50 puntos
+cada una, $\sigma = 0.3$ (figura~\ref{fig:clasificador}). Una red
+2--4--2 entrenada 2\,000 épocas con $\alpha = 0.5$ clasifica los 100
+puntos sin un solo error, con costo medio final $0.000008$.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.65\textwidth]{figs/fig_clasificador.pdf}
+\caption{El dataset del clasificador: dos nubes gaussianas de 50
+puntos (LCG, semilla 12345). La línea punteada es la bisectriz
+$x_1 + x_2 = 1.5$, la frontera ideal; la red 2--4--2 aprende una
+equivalente y clasifica 100/100.}
+\label{fig:clasificador}
+\end{figure}

@@ -716,6 +716,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "m5-mlp"
+version = "0.1.0"
+dependencies = [
+ "m1-algebra",
+ "m2-regresion",
+ "m3-neurona",
+]
+
+[[package]]
 name = "macro_rules_attribute"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
