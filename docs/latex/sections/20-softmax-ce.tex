@@ -1,15 +1,34 @@
 \section{Softmax y entropía cruzada}\label{sec:softmax-ce}
 
-\subsection{De una salida a $K$ probabilidades}
-En el capítulo 2 la red entregaba un solo número: la probabilidad de
-una clase frente a la otra. Para $K$ clases necesitamos $K$ salidas
-que sean una distribución de probabilidad: positivas y que sumen 1.
-La \emph{softmax} lo logra exponenciando (positivo) y normalizando
-(suman 1):
+\subsection{El problema: asignar cada dato a una de $K$ clases}
+Hasta aquí la red respondía preguntas de dos opciones (¿clase 0 o
+clase 1? en XOR y en las nubes). El problema general de
+\emph{clasificación} es: cada dato pertenece a exactamente una de
+$K$ categorías mutuamente excluyentes, llamadas \emph{clases}. Con
+$K = 2$ son las nubes de este capítulo; con $K = 10$, el dígito
+escrito a mano (0 a 9); con $K = 1000$, la categoría de una foto en
+ImageNet. El modelo no debe responder ``la clase 3'', sino algo más
+honesto: una \emph{distribución de probabilidad} sobre las clases ---
+``80\% clase 3, 15\% clase 8, \ldots'' --- que diga qué tan seguro
+está de cada opción.
+
+La etiqueta verdadera también se escribe como distribución: el vector
+\emph{one-hot} $y \in \{0, 1\}^K$ tiene un 1 en la clase correcta y
+ceros en las demás. Es la distribución degenerada de quien \emph{sabe}
+la respuesta: toda la probabilidad en una sola clase.
+
+\subsection{Softmax: de logits a probabilidades}
+La última capa produce $K$ números reales $z_1, \ldots, z_K$,
+llamados \emph{logits}: puntajes crudos, sin normalizar. La
+\emph{softmax} los convierte en probabilidad exponenciando (todo
+queda positivo) y normalizando (todo suma 1):
 \begin{equation}
 p_i = \frac{e^{z_i}}{S}, \qquad S = \sum_{j=1}^{K} e^{z_j},
 \qquad p_i \in (0,1), \quad \sum_i p_i = 1.
 \end{equation}
+El logit más grande recibe la mayor probabilidad, pero la salida
+conserva la confianza: logits $(2.1, 2.0)$ y $(2.1, 0.1)$ tienen el
+mismo ganador y distinta certeza.
 
 La sigmoide es el caso $K = 2$ con una sola salida: tomando
 $z = (z_1, 0)$,
@@ -20,23 +39,71 @@ $z = (z_1, 0)$,
 La red 2--2--2 de este capítulo generaliza a la 2--2--1: la segunda
 salida ya no es independiente, es $1 - p_1$.
 
-\subsection{El costo: entropía cruzada}
-Con la etiqueta en formato one-hot, $y \in \{0,1\}^K$ con
-$\sum_i y_i = 1$, la entropía cruzada es
+\subsection{La entropía: cuánta incertidumbre hay en una distribución}
+Para medir qué tan buena es la distribución del modelo contra la
+verdadera necesitamos primero una noción de \emph{incertidumbre} de
+una distribución. Shannon la definió en 1948: la \emph{entropía} de
+$p = (p_1, \ldots, p_K)$ es
 \begin{equation}
-L = -\sum_{i=1}^{K} y_i \ln p_i.
+H(p) = -\sum_{i=1}^{K} p_i \ln p_i,
+\qquad\text{con el convenio } 0 \ln 0 = 0.
 \end{equation}
-Si la clase correcta es $c$, la suma colapsa a $L = -\ln p_c$: el
-costo es menos el logaritmo de la probabilidad que el modelo asignó a
-la clase correcta. Si $p_c \to 1$, $L \to 0$; si $p_c \to 0$,
-$L \to \infty$: el costo castiga sin piedad la confianza mal puesta.
-Minimizar $L$ sobre el dataset es maximizar la verosimilitud: la
-probabilidad que el modelo asigna a los datos observados.
+Informalmente: si el evento $i$ ocurre con probabilidad $p_i$, su
+\emph{sorpresa} al ocurrir es $-\ln p_i$ (un evento seguro no
+sorprende: $-\ln 1 = 0$; uno raro sorprende mucho: $-\ln p \to
+\infty$ cuando $p \to 0$). La entropía es la sorpresa \emph{media}:
+el promedio ponderado de las sorpresas.
+
+Tres propiedades, todas verificables:
+\begin{enumerate}
+\item $H(p) \ge 0$: cada término es $-p_i \ln p_i \ge 0$ porque
+$\ln p_i \le 0$.
+\item $H(p) = 0$ si y solo si toda la probabilidad está en una clase
+(la distribución one-hot): no hay incertidumbre cuando ya se sabe la
+respuesta.
+\item El máximo es $\ln K$, alcanzado en la uniforme
+$p_i = \tfrac1K$: sustituyendo, $H = -\sum_i \tfrac1K
+\ln\tfrac1K = \ln K$. La incertidumbre máxima es no saber nada.
+\end{enumerate}
+Ejemplo: una moneda justa tiene $H = \ln 2$ (un \emph{bit} de
+incertidumbre, en unidades de $\log_2$); una moneda cargada $90$--$10$
+tiene $H = -0.9\ln 0.9 - 0.1\ln 0.1 \approx 0.325$: mucho más
+predecible.
+
+\subsection{La entropía cruzada y la divergencia KL}
+Con la entropía en la mano, la comparación entre la verdad $y$ y el
+modelo $p$ es natural: la \emph{entropía cruzada}
+\begin{equation}
+H(y, p) = -\sum_{i=1}^{K} y_i \ln p_i
+\end{equation}
+es la sorpresa media \emph{según el modelo} cuando los eventos llegan
+según la verdad. La identidad que la conecta con la entropía es
+\begin{equation}
+H(y, p) = H(y) + \mathrm{KL}(y \| p),
+\qquad
+\mathrm{KL}(y \| p) = \sum_i y_i \ln \frac{y_i}{p_i} \ge 0,
+\end{equation}
+donde la divergencia KL mide cuánto se aleja $p$ de $y$ y la
+desigualdad es la de Gibbs: $\sum_i y_i \ln \tfrac{y_i}{p_i} =
+-\sum_i y_i \ln \tfrac{p_i}{y_i} \ge -\sum_i y_i
+\big(\tfrac{p_i}{y_i} - 1\big) = 0$, usando $\ln t \le t - 1$.
+
+Aquí aparece la simplificación que usamos en la práctica: la etiqueta
+one-hot tiene $H(y) = 0$, así que sobre datos etiquetados
+\begin{equation}
+H(y, p) = \mathrm{KL}(y \| p):
+\end{equation}
+minimizar la entropía cruzada \emph{es} acercar la distribución del
+modelo a la verdad. Y si la clase correcta es $c$, la suma colapsa a
+$L = -\ln p_c$: el costo es menos el logaritmo de la probabilidad
+asignada a la clase correcta --- minimizar $L$ sobre el dataset es
+maximizar la verosimilitud de los datos. Si $p_c \to 1$, $L \to 0$;
+si $p_c \to 0$, $L \to \infty$: el costo castiga sin piedad la
+confianza mal puesta.
 
 \subsection{La derivada: la pareja perfecta}
-El gradiente respecto a las preactivaciones $z$ de la última capa se
-calcula una vez y se usa siempre. Sustituyendo $\ln p_i = z_i - \ln
-S$:
+El gradiente respecto a los logits $z$ de la última capa se calcula
+una vez y se usa siempre. Sustituyendo $\ln p_i = z_i - \ln S$:
 \begin{equation}
 L = -\sum_i y_i (z_i - \ln S) = -\sum_i y_i z_i + \ln S
 \underbrace{\sum_i y_i}_{=\,1} = -\sum_i y_i z_i + \ln S.
