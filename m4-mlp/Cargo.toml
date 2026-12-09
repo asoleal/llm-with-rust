@@ -1,0 +1,11 @@
+[package]
+name = "m4-mlp"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+m1-algebra = { version = "0.1.0", path = "../m1-algebra" }
+m2-regresion = { version = "0.1.0", path = "../m2-regresion" }
+m3-neurona = { version = "0.1.0", path = "../m3-neurona" }
+anyhow = "1.0.105"
+candle-core = "0.11.1"

@@ -1,0 +1,116 @@
+\section{La red en Rust: XOR aprendido}\label{sec:m4-mlp}
+
+El hito m4 implementa la red 2--2--1 con las tres ecuaciones de la
+sección~\ref{sec:mlp-backprop} (código en los
+listados~\ref{anexo:m4-lib} y~\ref{anexo:m4-main}).
+
+\subsection{Verificación contra las fracciones del libro}
+El programa reproduce el ejemplo numérico de la
+sección~\ref{sec:mlp-backprop} \emph{dígito por dígito}: forward con
+$z^1 = (0,0)$, $a^2 = \tfrac12$, $J = \tfrac14$; gradientes
+$\delta^2 = \tfrac14$, $\partial J/\partial w^2 = (\tfrac18,
+\tfrac18)$, $\delta^1 = (\tfrac{1}{16}, -\tfrac{1}{16})$; y tras el
+paso con $\alpha = 1$, los pesos $\tfrac{15}{16}, -\tfrac{17}{16},
+\tfrac78, -\tfrac98, -\tfrac14$. Todos los valores son diádicos
+(potencias de dos): la igualdad es exacta en flotantes, sin
+tolerancia.
+
+\subsection{XOR: la red aprende sola}
+El programa \texttt{xor} (listado~\ref{anexo:m4-xor}) inicializa los
+pesos con el LCG de m2 (semilla 12345, gaussianas $N(0,1)$) y entrena
+con descenso por gradiente sobre los cuatro puntos, $\alpha = 1$,
+20\,000 épocas. Resultado:
+
+\begin{center}
+\begin{tabular}{cc|c|c}
+\toprule
+$x_1$ & $x_2$ & $y$ & predicción \\
+\midrule
+0 & 0 & 0 & 0.0055 \\
+0 & 1 & 1 & 0.9937 \\
+1 & 0 & 1 & 0.9948 \\
+1 & 1 & 0 & 0.0049 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Costo medio final: $0.000031$. La red descubrió sola, desde pesos
+aleatorios, la solución que en la sección~\ref{sec:limite-lineal}
+construimos a mano con umbrales: la primera capa aprendió a doblar el
+espacio y la segunda a cortarlo.
+
+\subsection{Comparación con los frameworks}
+El mismo experimento en Candle (autodiff,
+listado~\ref{anexo:m4-candle}) y en TensorFlow/Keras
+(listado~\ref{anexo:m4-tf}), con \emph{inicialización idéntica}: el
+script de Python porta el LCG de m2 constante por constante, así que
+las tres redes parten de los mismos seis números.
+
+Primera verificación: el autodiff de candle, aplicado al ejemplo del
+libro, reproduce las fracciones $\tfrac{1}{16}, \tfrac18, \tfrac14$
+--- el gradiente que derivamos a mano es el que el framework calcula.
+Segunda: tras el entrenamiento completo, las tres redes coinciden en
+las cuatro predicciones a cuatro decimales (mano y candle:
+$0.0055$, $0.9937$, $0.9948$, $0.0049$).
+
+Los tiempos, mismo entrenamiento (20\,000 épocas $\times$ 4 datos =
+80\,000 pasos de descenso) en la misma CPU:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Implementación & Tiempo & Por paso \\
+\midrule
+Rust a mano & 10.1 ms & 127 ns \\
+Candle (autodiff) & 108.6 s & 1.36 ms \\
+TensorFlow/Keras & 331.8 s & 4.15 ms \\
+\bottomrule
+\end{tabular}
+\caption{Entrenamiento de la red 2--2--1 sobre XOR, 80\,000 pasos.}
+\label{tab:m4-comparacion}
+\end{table}
+
+La tabla~\ref{tab:m4-comparacion} repite y exagera la lección de los
+hitos anteriores: en una red de nueve parámetros el cómputo real por
+paso es de unas decenas de operaciones de punto flotante, y todo lo
+demás es overhead del framework --- aquí ya son factores de
+10\,700$\times$ (Candle) y 32\,700$\times$ (TensorFlow) sobre el
+código hecho a mano. La balanza se invierte cuando las matrices
+crecen --- y eso es materia de los hitos siguientes.
+
+\subsection{¿Por qué factores tan grandes?}
+Vale la pena descomponer el costo de un paso, porque los factores no
+son misterio sino arquitectura:
+
+\textbf{La cuenta útil.} Un paso de la red 2--2--1 son unas 30
+multiplicaciones y 20 sumas en \texttt{f64}: dos matvec diminutos,
+dos sigmoides y las actualizaciones. A 3 GHz eso cabe en unas pocas
+decenas de ciclos; nuestros 127 ns ($\sim$400 ciclos) incluyen las
+llamadas a función y el control del bucle. No hay forma de hacerlo
+mucho más rápido: ya estamos pagando esencialmente el cómputo real.
+
+\textbf{Candle (1.36 ms por paso).} Cada dato reconstruye el grafo de
+cómputo desde cero: cada operación (\texttt{matmul}, \texttt{add},
+y la sigmoide como \texttt{neg}+\texttt{exp}+\texttt{recip}) crea
+nodos, reserva memoria y registra la operación para el autodiff;
+después \texttt{backward()} recorre ese grafo en reversa y cada
+\texttt{Var} se actualiza buscando su gradiente. Con unas 20
+operaciones y 4 tensores de parámetros por paso, el paso son cientos
+de asignaciones de memoria y búsquedas, no flops. El contraste con m2
+es instructivo: allá candle pagaba 11\,$\mu$s por paso --- el grafo
+de una capa es pequeño; el de dos capas con sigmoides expandidas es
+más profundo, y el overhead crece con la profundidad del grafo, no
+con el número de parámetros.
+
+\textbf{TensorFlow/Keras (4.15 ms por paso).} Cada paso atraviesa el
+bucle de entrenamiento de Keras desde Python: despacho a los kernels
+de C++, construcción y ejecución de la cinta de gradientes,
+actualización del optimizador, métricas y callbacks --- todo con
+lotes de \emph{un} dato. El payload son 9 parámetros; el costo fijo
+del framework es unas 30\,000 veces el cómputo.
+
+\textbf{Moraleja.} Los frameworks están optimizados para el régimen
+donde el cómputo domina: matrices de millones de elementos, lotes
+grandes, GPU. Ahí el costo fijo se amortiza y su arquitectura brilla.
+En problemas de juguete, la arquitectura \emph{es} el costo.
