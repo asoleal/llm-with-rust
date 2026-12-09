@@ -1,0 +1,174 @@
+\section{La red multicapa: forward y backpropagation}\label{sec:mlp-backprop}
+
+\subsection{La red 2--2--1}
+Apilamos dos capas sobre la neurona de la sección~\ref{sec:neurona}:
+una capa oculta de dos neuronas con sigmoide y una capa de salida de
+una sola neurona (figura~\ref{fig:mlp221}). En notación matricial,
+todo el forward pass es álgebra de m1:
+\begin{align}
+z^1 &= W^1 x + b^1, & a^1 &= \sigma(z^1) \quad\text{(componente a componente)},\\
+z^2 &= (w^2)^\top a^1 + b^2, & \hat{y} = a^2 &= \sigma(z^2),
+\end{align}
+con $W^1 \in \mathbb{R}^{2\times 2}$, $b^1 \in \mathbb{R}^2$,
+$w^2 \in \mathbb{R}^2$ y $b^2 \in \mathbb{R}$: dos matvec y dos
+sigmoides. Para un solo dato usamos el costo $J = (a^2 - y)^2$; para
+$n$ datos, el MSE del capítulo 1, $J = \tfrac1n \sum_i (a^2_i -
+y_i)^2$, cuyo gradiente es el promedio de los gradientes
+individuales.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,
+  neuron/.style={circle, draw, minimum size=8mm, inner sep=1pt}]
+  \node[neuron] (x1) at (0,1) {$x_1$};
+  \node[neuron] (x2) at (0,-1) {$x_2$};
+  \node[neuron] (h1) at (3,1) {$a^1_1$};
+  \node[neuron] (h2) at (3,-1) {$a^1_2$};
+  \node[neuron] (y) at (6,0) {$\hat{y}$};
+  \draw[->] (x1) -- (h1); \draw[->] (x1) -- (h2);
+  \draw[->] (x2) -- (h1); \draw[->] (x2) -- (h2);
+  \draw[->] (h1) -- (y); \draw[->] (h2) -- (y);
+  \node at (1.5,1.8) {$W^1, b^1$};
+  \node at (4.5,1.8) {$w^2, b^2$};
+  \node at (0,-2.2) {entrada};
+  \node at (3,-2.2) {capa oculta};
+  \node at (6,-2.2) {salida};
+\end{tikzpicture}
+\caption{La red 2--2--1. Cada flecha es un peso; cada neurona, una
+suma ponderada más sesgo seguida de la sigmoide. Nueve parámetros en
+total: cuatro en $W^1$, dos en $b^1$, dos en $w^2$ y uno en $b^2$.}
+\label{fig:mlp221}
+\end{figure}
+
+\subsection{Backpropagation: la regla de la cadena, organizada}
+Necesitamos las derivadas de $J$ respecto a los nueve parámetros.
+Hacerlas una a una con la regla de la cadena en crudo funciona, pero
+no escala. La observación que organiza el cálculo es derivar primero
+respecto a las \emph{preactivaciones} $z$: se define el error de cada
+neurona como
+\begin{equation}
+\delta^\ell_i \equiv \frac{\partial J}{\partial z^\ell_i}.
+\end{equation}
+
+\textbf{Capa de salida.} Por la regla de la cadena,
+\begin{equation}
+\delta^2 = \frac{\partial J}{\partial a^2}\cdot\frac{\partial a^2}{\partial z^2}
+= 2\,(a^2 - y)\cdot \sigma'(z^2) = 2\,(a^2 - y)\,a^2\,(1 - a^2),
+\label{eq:delta-salida}
+\end{equation}
+donde la identidad de la sección~\ref{sec:sigmoide-derivada} hace el
+último paso: la derivada se calcula de la salida ya computada, sin
+exponenciales nuevas.
+
+\textbf{Propagación hacia atrás.} La preactivación $z^1_i$ influye en
+$J$ solo a través de $a^1_i$, y $a^1_i$ influye en $J$ a través de
+$z^2 = w^2_1 a^1_1 + w^2_2 a^1_2 + b^2$. Otra vez la cadena:
+\begin{equation}
+\delta^1_i = \frac{\partial J}{\partial z^2}\cdot
+\frac{\partial z^2}{\partial a^1_i}\cdot
+\frac{\partial a^1_i}{\partial z^1_i}
+= \delta^2 \, w^2_i \, \sigma'(z^1_i),
+\qquad\text{es decir,}\qquad
+\delta^1 = \delta^2\, w^2 \odot \sigma'(z^1),
+\end{equation}
+donde $\odot$ es el producto componente a componente. En general, para
+una capa $\ell$ seguida de la capa $\ell + 1$:
+\begin{equation}
+\delta^\ell = \big(W^{\ell+1}\big)^\top \delta^{\ell+1} \odot \sigma'(z^\ell).
+\label{eq:backprop-delta}
+\end{equation}
+La transpuesta explica el nombre: el error \emph{viaja hacia atrás}
+multiplicado por los mismos pesos que llevaron la señal hacia
+adelante.
+
+\textbf{Gradientes de los parámetros.} Como $z^\ell_i = \sum_j
+W^\ell_{ij}\, a^{\ell-1}_j + b^\ell_i$,
+\begin{equation}
+\frac{\partial J}{\partial W^\ell_{ij}} = \delta^\ell_i\, a^{\ell-1}_j,
+\qquad\text{es decir,}\qquad
+\frac{\partial J}{\partial W^\ell} = \delta^\ell\, (a^{\ell-1})^\top,
+\qquad
+\frac{\partial J}{\partial b^\ell} = \delta^\ell.
+\label{eq:backprop-params}
+\end{equation}
+La economía del algoritmo: dos pasadas por la red --- una forward
+guardando las $a$'s, una backward acumulando las $\delta$'s ---
+producen \emph{todos} los gradientes. Es exactamente el cálculo que
+candle hizo por nosotros en el hito m2; aquí lo hacemos a mano.
+
+\subsection{Ejemplo numérico con fracciones exactas}
+Tomemos la red con pesos
+\begin{equation}
+W^1 = \begin{pmatrix} 1 & -1 \\ -1 & 1 \end{pmatrix},\quad
+b^1 = \begin{pmatrix} 0 \\ 0 \end{pmatrix},\quad
+w^2 = \begin{pmatrix} 1 \\ -1 \end{pmatrix},\quad
+b^2 = 0,
+\end{equation}
+y el dato $x = (1, 1)$, $y = 0$. Todos los números que siguen son
+fracciones exactas.
+
+\textbf{Forward.}
+\begin{equation}
+z^1 = W^1 x = \begin{pmatrix} 1 - 1 \\ -1 + 1 \end{pmatrix}
+= \begin{pmatrix} 0 \\ 0 \end{pmatrix}
+\;\Rightarrow\; a^1 = \begin{pmatrix} \tfrac12 \\[2pt] \tfrac12 \end{pmatrix},
+\qquad
+z^2 = \tfrac12 - \tfrac12 = 0
+\;\Rightarrow\; a^2 = \tfrac12,
+\qquad
+J = \big(\tfrac12\big)^2 = \tfrac14.
+\end{equation}
+
+\textbf{Backward.} Error de la salida, por \eqref{eq:delta-salida}:
+\begin{equation}
+\delta^2 = 2\cdot\tfrac12\cdot\tfrac12\cdot\big(1 - \tfrac12\big)
+= \tfrac14.
+\end{equation}
+Gradientes de la capa de salida, por \eqref{eq:backprop-params}:
+\begin{equation}
+\frac{\partial J}{\partial w^2} = \delta^2\, a^1
+= \begin{pmatrix} \tfrac18 \\[2pt] \tfrac18 \end{pmatrix},
+\qquad
+\frac{\partial J}{\partial b^2} = \tfrac14.
+\end{equation}
+Error propagado a la capa oculta, por \eqref{eq:backprop-delta}:
+\begin{equation}
+\delta^1 = \tfrac14 \begin{pmatrix} 1 \\ -1 \end{pmatrix}
+\odot \begin{pmatrix} \tfrac14 \\[2pt] \tfrac14 \end{pmatrix}
+= \begin{pmatrix} \tfrac{1}{16} \\[2pt] -\tfrac{1}{16} \end{pmatrix},
+\end{equation}
+y gradientes de la primera capa:
+\begin{equation}
+\frac{\partial J}{\partial W^1} = \delta^1\, x^\top
+= \begin{pmatrix} \tfrac{1}{16} & \tfrac{1}{16} \\[2pt]
+-\tfrac{1}{16} & -\tfrac{1}{16} \end{pmatrix},
+\qquad
+\frac{\partial J}{\partial b^1}
+= \begin{pmatrix} \tfrac{1}{16} \\[2pt] -\tfrac{1}{16} \end{pmatrix}.
+\end{equation}
+
+\textbf{Actualización} con $\alpha = 1$:
+\begin{equation}
+W^1 \gets \begin{pmatrix} \tfrac{15}{16} & -\tfrac{17}{16} \\[2pt]
+-\tfrac{15}{16} & \tfrac{17}{16} \end{pmatrix},\quad
+b^1 \gets \begin{pmatrix} -\tfrac{1}{16} \\[2pt] \tfrac{1}{16} \end{pmatrix},\quad
+w^2 \gets \begin{pmatrix} \tfrac78 \\[2pt] -\tfrac98 \end{pmatrix},\quad
+b^2 \gets -\tfrac14.
+\end{equation}
+
+\textbf{Verificación del paso.} Un forward con los pesos nuevos da
+$z^1 = \big(-\tfrac{3}{16}, \tfrac{3}{16}\big)$,
+$a^1 \approx (0.4533, 0.5467)$, $z^2 \approx -0.4684$ y
+$a^2 \approx 0.3850$: el costo baja de $\tfrac14$ a
+$\approx 0.148$, exactamente como promete el descenso por gradiente.
+
+\subsection{De la fórmula al programa}
+El hito m4 implementa las ecuaciones \eqref{eq:delta-salida},
+\eqref{eq:backprop-delta} y \eqref{eq:backprop-params} y las verifica
+contra estas fracciones: el primer paso del programa desde estos
+mismos pesos debe producir exactamente $\tfrac{15}{16}$,
+$-\tfrac{17}{16}$, $\tfrac78$\ldots, como en m2 se verificaron
+$\tfrac{11}{15}$ y $\tfrac13$. Después, la misma red se entrena sobre
+los cuatro puntos de XOR con inicialización del LCG de m2: la red
+debe descubrir sola la solución que en la
+sección~\ref{sec:limite-lineal} construimos a mano.
