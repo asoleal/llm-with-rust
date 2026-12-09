@@ -1,0 +1,50 @@
+\section{Comparación con los frameworks (hito m5)}\label{sec:m5-comparacion}
+
+El clasificador 2--4--2 se entrena también en Candle (autodiff,
+listado~\ref{anexo:m5-candle}) y en TensorFlow con paso de
+entrenamiento compilado (\texttt{tf.function},
+listado~\ref{anexo:m5-tf}), con datos e inicialización idénticos: el
+LCG portado reproduce los mismos 200 puntos y los mismos 16 pesos
+iniciales en los tres lenguajes.
+
+Primera verificación: el autodiff de candle aplicado al ejemplo
+2--2--2 del libro reproduce las fracciones exactas ($\pm\tfrac14$ en
+los $W$, $\pm\tfrac14$ y $\pm\tfrac12$ en los sesgos) --- el
+gradiente de softmax + entropía cruzada que derivamos a mano es el
+que el framework calcula. Segunda: las tres implementaciones
+terminan con exactitud 100/100.
+
+Los tiempos, mismo entrenamiento (2\,000 épocas $\times$ 100 datos =
+200\,000 pasos de descenso) en la misma CPU:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Implementación & Tiempo & Por paso & vs.\ mano \\
+\midrule
+Rust a mano & 76.2 ms & 381 ns & $1\times$ \\
+Candle (autodiff) & 266.5 s & 1.33 ms & $3\,500\times$ \\
+TensorFlow (grafo) & 36.4 s & 182 $\mu$s & $480\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Entrenamiento del clasificador 2--4--2, 200\,000 pasos.}
+\label{tab:m5-comparacion}
+\end{table}
+
+La tabla~\ref{tab:m5-comparacion} cierra el argumento de overhead de
+los capítulos anteriores con dos lecturas. Primera: la red creció de 9 a 22 parámetros y el
+factor de Candle apenas se movió (1.36 ms $\to$ 1.33 ms por paso) ---
+el overhead por paso domina mientras el cómputo por paso siga siendo
+minúsculo; el cruce medido en la tabla~\ref{tab:matmul-escala} ($n$
+entre 32 y 128) dice dónde empezaría a invertirse.
+
+Segunda lectura, la sorpresa: TensorFlow bajó de 4.15 ms por paso
+(tabla~\ref{tab:m4-comparacion}) a 182 $\mu$s --- 23 veces más rápido
+--- sin cambiar ni una operación matemática: en m4 entrenamos con el
+bucle \texttt{fit} de Keras y aquí con un \texttt{train\_step}
+compilado por \texttt{tf.function}. La diferencia entre ambos números
+es el costo del bucle de Keras (callbacks, métricas, despacho por
+lote), no el de TensorFlow. Lección práctica: en un framework, la
+forma de llamar el código importa tanto como el código; el modo
+compilado existe precisamente para eliminar ese overhead.

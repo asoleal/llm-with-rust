@@ -3,6 +3,7 @@
 use m1_algebra::{Matrix, Vector};
 use m2_regresion::Lcg;
 use m5_mlp::Mlp;
+use std::time::Instant;
 
 fn main() {
     // Datos: clase 0 alrededor de (0, 0), clase 1 alrededor de (1.5, 1.5).
@@ -34,11 +35,13 @@ fn main() {
 
     let alpha = 0.5;
     let epochs = 2000;
+    let t0 = Instant::now();
     for _ in 0..epochs {
         for (x, y) in &datos {
             red.paso(x, y, alpha);
         }
     }
+    println!("Rust a mano: {epochs} epochs en {:?}", t0.elapsed());
 
     // Evaluacion: exactitud sobre los 100 puntos.
     let mut aciertos = 0;

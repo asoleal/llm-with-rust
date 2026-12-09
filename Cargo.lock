@@ -719,6 +719,8 @@ dependencies = [
 name = "m5-mlp"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "candle-core",
  "m1-algebra",
  "m2-regresion",
  "m3-neurona",
