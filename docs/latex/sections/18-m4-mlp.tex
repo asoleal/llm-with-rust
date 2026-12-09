@@ -114,3 +114,55 @@ del framework es unas 30\,000 veces el cómputo.
 donde el cómputo domina: matrices de millones de elementos, lotes
 grandes, GPU. Ahí el costo fijo se amortiza y su arquitectura brilla.
 En problemas de juguete, la arquitectura \emph{es} el costo.
+
+\subsection{¿Cuándo se invierte la balanza?}
+El experimento directo: multiplicar matrices $n \times n$ con $n$
+creciente, con nuestra \texttt{matmul} de m1 (triple ciclo a mano),
+Candle y NumPy/BLAS (listados~\ref{anexo:m4-matmul}
+y~\ref{anexo:py-matmul}), mismos datos deterministas, misma CPU,
+Rust en release:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+$n$ & Mano & Candle & NumPy (BLAS) \\
+\midrule
+2 & 17 ns & 217 $\mu$s & 0.75 $\mu$s \\
+8 & 226 ns & 219 $\mu$s & 0.72 $\mu$s \\
+32 & 14.3 $\mu$s & 219 $\mu$s & 1.69 $\mu$s \\
+128 & 1.49 ms & 308 $\mu$s & 24.6 $\mu$s \\
+512 & 595 ms & 1.45 ms & 574 $\mu$s \\
+\bottomrule
+\end{tabular}
+\caption{Una multiplicación de matrices $n \times n$, tiempo por
+operación. El costo fijo de Candle ($\sim$218\,$\mu$s) es constante
+hasta $n = 32$; entre $n = 32$ y $n = 128$ la balanza se invierte.}
+\label{tab:matmul-escala}
+\end{table}
+
+Tres lecturas de la tabla~\ref{tab:matmul-escala}:
+
+\textbf{1. El costo fijo se ve desnudo.} Candle tarda lo mismo
+($\sim$218\,$\mu$s) para $n = 2, 8, 32$: el cómputo es gratis a esa
+escala y todo es overhead --- construir el grafo, despachar,
+destruir. Por eso en la red 2--2--1 (matrices de $2 \times 2$) la
+mano gana por un factor de diez mil.
+
+\textbf{2. El cruce está entre $n = 32$ y $n = 128$.} En $n = 32$ la
+mano aún gana 15$\times$; en $n = 128$ Candle ya gana 5$\times$ y en
+$n = 512$, 400$\times$. Cuando el cómputo crece como $n^3$ y el
+overhead es constante, la amortización es cuestión de tamaño, no de
+principio. Es la demostración experimental de la moraleja anterior.
+
+\textbf{3. A escala grande manda el algoritmo, no el lenguaje.}
+Nuestra \texttt{matmul} rinde $\sim$4.6 GFLOPS hasta $n = 32$ y
+\emph{colapsa} a 0.45 GFLOPS en $n = 512$: el triple ciclo lee la
+matriz $B$ por columnas, saltando $n$ posiciones de memoria en cada
+iteración interior --- un fallo de caché por operación. BLAS alcanza
+468 GFLOPS con la misma CPU porque reorganiza el cálculo en bloques
+que caben en caché (\emph{blocking}), además de SIMD e hilos. La
+lección honesta: nuestro triple ciclo es perfecto para aprender y
+para matrices pequeñas; a escala de producción, el cuello de botella
+es la memoria, y domarlo es ingeniería de algoritmos, no de
+lenguajes.

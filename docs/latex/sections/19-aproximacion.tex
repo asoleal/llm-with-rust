@@ -1,0 +1,110 @@
+\section{El teorema de aproximación universal}\label{sec:universal}
+
+\subsection{El enunciado}
+Cybenko demostró en 1989 \cite{cybenko1989} que una red con una sola
+capa oculta de neuronas sigmoides basta para aproximar cualquier
+función continua, con la precisión que se pida:
+
+\medskip
+\noindent\textbf{Teorema (Cybenko, 1989).} Para toda función continua
+$f \colon [0,1]^n \to \mathbb{R}$ y todo $\varepsilon > 0$ existen un
+entero $N$ y pesos $w_i \in \mathbb{R}^n$, $b_i, v_i \in \mathbb{R}$
+tales que
+\begin{equation}
+\left| f(x) - \sum_{i=1}^{N} v_i\, \sigma\big(w_i^\top x + b_i\big)
+\right| < \varepsilon
+\qquad\text{para todo } x \in [0,1]^n.
+\end{equation}
+
+En el lenguaje de este capítulo: una capa oculta de $N$ sigmoides y
+una salida lineal. Ninguna función continua escapa. La pregunta
+natural es \emph{por qué} eso es posible, y la respuesta cabe en un
+dibujo.
+
+\subsection{La idea en una dimensión: escalones y rectángulos}
+Tres observaciones, cada una verificable a mano:
+
+\textbf{1. Una sigmoide empinada es casi un escalón.} La neurona
+$\sigma\big(k(x - a)\big)$ con $k$ grande vale casi $0$ a la
+izquierda de $a$ y casi $1$ a la derecha: cuando $k \to \infty$
+converge al escalón de Heaviside $H(x - a)$ de la
+sección~\ref{sec:neurona}.
+
+\textbf{2. Dos escalones restados hacen un rectángulo.} La
+combinación
+\begin{equation}
+g(x) = \sigma\big(k(x - a)\big) - \sigma\big(k(x - b)\big),
+\qquad a < b,
+\end{equation}
+vale casi $1$ dentro de $(a, b)$ y casi $0$ fuera: el primer escalón
+``enciende'' en $a$ y el segundo ``apaga'' en $b$. Un rectángulo
+cuesta dos neuronas ocultas.
+
+\textbf{3. Sumar rectángulos es aproximar por escalones.} Dada $f$
+continua en $[0, 1]$, se parte el intervalo en $N$ pedazos y cada
+pedazo se cubre con un rectángulo de altura $f$ en el punto medio:
+\begin{equation}
+f(x) \approx \sum_{i=1}^{N} f(x_i)\,\Big[
+\sigma\big(k(x - a_i)\big) - \sigma\big(k(x - b_i)\big)\Big].
+\end{equation}
+Es la suma de Riemann de cálculo 1, escrita como una red: $2N$
+neuronas ocultas, los pesos $v_i = f(x_i)$ en la capa de salida.
+
+\subsection{Ejemplo: $f(x) = x^2$ en $[0,1]$}
+Con $N = 4$ intervalos y alturas en los puntos medios, los $v_i$ son
+las fracciones
+\begin{equation}
+f\big(\tfrac18\big) = \tfrac{1}{64}, \qquad
+f\big(\tfrac38\big) = \tfrac{9}{64}, \qquad
+f\big(\tfrac58\big) = \tfrac{25}{64}, \qquad
+f\big(\tfrac78\big) = \tfrac{49}{64}.
+\end{equation}
+¿Qué tan buena es la aproximación escalonada? La pendiente de $x^2$
+no pasa de $2$ en $[0, 1]$, y cada punto está a lo sumo a
+$\tfrac{1}{2N}$ de su punto medio, así que el error está acotado por
+$2 \cdot \tfrac{1}{2N} = \tfrac{1}{N}$: con $N = 4$, error
+$\le \tfrac14$; con $N = 16$, $\le \tfrac{1}{16}$. El error se hace
+tan pequeño como se quiera aumentando $N$ --- eso es exactamente el
+$\varepsilon$ del teorema.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/fig_aproximacion.pdf}
+\caption{El teorema de aproximación universal en acción sobre
+$f(x) = x^2$. \emph{Izquierda:} aproximación por rectángulos (suma de
+Riemann) con $N = 4$ y $N = 16$; el error cae como $1/N$.
+\emph{Derecha:} la misma construcción como red real, con sigmoides de
+pendiente $k = 60$ en vez de escalones ideales: los bordes se
+redondean, pero la aproximación es la misma.}
+\label{fig:aproximacion}
+\end{figure}
+
+La figura~\ref{fig:aproximacion} muestra las dos versiones: con
+escalones ideales (la suma de Riemann) y con sigmoides de pendiente
+finita $k = 60$ (la red de verdad): los bordes se redondean, pero la
+estructura es idéntica.
+
+\subsection{Lo que el teorema no dice}
+El teorema es una licencia de existencia, no una receta:
+\begin{enumerate}
+\item \textbf{Existencia $\ne$ aprendizaje.} Garantiza que los pesos
+existen; no dice cómo encontrarlos. Eso es el descenso por gradiente
+--- y ahora $J$ ya no es un paraboloide como en m2: con capas no
+lineales el costo tiene muchos mínimos locales y no hay garantía de
+converger al global.
+\item \textbf{$N$ puede ser astronómico.} ``Suficientes neuronas''
+puede significar más neuronas que átomos en el universo para
+funciones complicadas.
+\item \textbf{Aproximar $\ne$ generalizar.} Ajustar $f$ en el cubo no
+dice nada de predecir datos nuevos.
+\item \textbf{La profundidad comprime.} Hay funciones que una capa
+solo aproxima con $N$ exponencial, pero que pocas capas componen
+barato: la composición de transformaciones simples es más eficiente
+que un catálogo de rectángulos (XOR es el ejemplo mínimo: doblar y
+cortar). Por eso la práctica moderna es profunda, no ancha.
+\end{enumerate}
+
+Y un cierre conectando con lo que ya hicimos: la red 2--2--1 que
+aprendió XOR en la sección~\ref{sec:m4-mlp} es este teorema en
+miniatura --- dos neuronas ocultas bastaron para una función que una
+sola no podía expresar.
